@@ -12,8 +12,8 @@ interface VideoText {
 /** Short demos. Files: public/video/<name>-<lang>[-vertical].{mp4,jpg} */
 export const videos = {
   xerebro: {
-    es: { note: "39 segundos, con sonido. Es una animación con plantas y cifras ficticias.", label: "Video: Xerebro revisa los reportes de un mes, cuenta los paros, comprueba la cifra y contesta citando el reporte", teaser: "El agente que tengo en producción en PEMEX: revisa los reportes, comprueba las cifras y contesta con la fuente." },
-    en: { note: "39 seconds, narrated in Spanish with English subtitles. It's an animation with made-up plants and figures.", label: "Video: Xerebro goes through a month of reports, counts the stops, checks the figure and answers citing the report", teaser: "The agent I run in production at PEMEX: it goes through the reports, checks the figures and answers with the source." },
+    es: { note: "55 segundos, con sonido. La aplicación es la real; las plantas, las cifras y las respuestas son ficticias.", label: "Video: un ejemplo con Xerebro antes de una junta: cuenta los paros del mes, lee los reportes, contesta con una tabla, abre el reporte de origen y hace el resumen", teaser: "El agente que tengo en producción en PEMEX: revisa los reportes, comprueba las cifras y contesta con la fuente." },
+    en: { note: "55 seconds, narrated in Spanish with English subtitles. The app is the real one; the plants, figures and answers are made up.", label: "Video: an example with Xerebro before a meeting: it counts the month's stops, reads the reports, answers with a table, opens the source report and writes the summary", teaser: "The agent I run in production at PEMEX: it goes through the reports, checks the figures and answers with the source." },
   },
   gordito: {
     es: { note: "34 segundos, con sonido. Son sesiones reales en mi computadora; solo se recortan las esperas.", label: "Video: Gordito consulta el dólar en Banxico, lee un archivo y busca en internet desde la terminal", teaser: "Un agente que vive en tu terminal y corre con un modelo local." },
@@ -32,7 +32,7 @@ export const videoBySlug: Record<string, VideoName | undefined> = { xerebro: "xe
 
 /** Order and data for the videos page. */
 export const videoList: { name: VideoName; title: string; slug: string; seconds: number }[] = [
-  { name: "xerebro", title: "Xerebro", slug: "xerebro", seconds: 39 },
+  { name: "xerebro", title: "Xerebro", slug: "xerebro", seconds: 55 },
   { name: "gordito", title: "Gordito", slug: "gordito", seconds: 34 },
   { name: "banxico", title: "mcp-banxico", slug: "mcp-banxico", seconds: 41 },
 ];
