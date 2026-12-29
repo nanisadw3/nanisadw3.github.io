@@ -1,0 +1,1 @@
+var e=matchMedia(`(prefers-reduced-motion: reduce)`);document.addEventListener(`pointermove`,t=>{if(t.pointerType!==`mouse`||e.matches)return;let n=t.target.closest?.(`[data-spot]`);if(!n)return;let r=n.getBoundingClientRect();n.style.setProperty(`--mx`,`${t.clientX-r.left}px`),n.style.setProperty(`--my`,`${t.clientY-r.top}px`)},{passive:!0});
