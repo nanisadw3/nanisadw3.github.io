@@ -1,0 +1,42 @@
+---
+// A project's short demo. Phones get the vertical cut, and nothing is downloaded until someone presses play.
+import type { Lang } from "../i18n/ui.ts";
+
+const videos = {
+  gordito: {
+    es: { note: "34 segundos, con sonido. Son sesiones reales en mi computadora; solo se recortan las esperas.", label: "Video: Gordito consulta el dólar en Banxico, lee un archivo y busca en internet desde la terminal" },
+    en: { note: "34 seconds, narrated in Spanish with English subtitles. These are real sessions on my computer; only the waits are cut.", label: "Video: Gordito looks up the dollar rate at Banxico, reads a file and searches the web from the terminal" },
+  },
+  banxico: {
+    es: { note: "41 segundos, con sonido. La consulta y la página son reales, con datos oficiales de Banxico.", label: "Video: una IA consulta el tipo de cambio con mcp-banxico, y un recorrido por la página Banxico al Día" },
+    en: { note: "41 seconds, narrated in Spanish with English subtitles. The query and the page are real, with official Banxico data.", label: "Video: an AI looks up the exchange rate with mcp-banxico, and a tour of the Banxico al Día page" },
+  },
+};
+/** Which video each project page shows. */
+const bySlug: Record<string, keyof typeof videos> = { gordito: "gordito", "mcp-banxico": "banxico", "banxico-al-dia": "banxico" };
+
+interface Props {
+  lang: Lang;
+  slug: string;
+}
+
+const { lang, slug } = Astro.props;
+const name = bySlug[slug];
+const c = name && videos[name][lang];
+const cuts = [
+  { file: `${name}-${lang}`, width: 1920, height: 1080, class: "hidden sm:block" },
+  { file: `${name}-${lang}-vertical`, width: 864, height: 1536, class: "mx-auto max-w-[380px] sm:hidden" },
+];
+---
+
+{c && <section class="mt-16" aria-labelledby="video-title">
+  <div class="mb-5 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+    <h2 id="video-title" class="display text-[clamp(1.6rem,3.4vw,2.4rem)] text-fg">{lang === "es" ? "Míralo trabajar" : "Watch it work"}</h2>
+    <p class="max-w-[62ch] text-[15px] leading-relaxed">{c.note}</p>
+  </div>
+  {cuts.map((v) => (
+    <video controls playsinline preload="none" poster={`/video/${v.file}.jpg`} width={v.width} height={v.height} aria-label={c.label} class:list={["h-auto w-full rounded-3xl bg-bg-dark", v.class]}>
+      <source src={`/video/${v.file}.mp4`} type="video/mp4" />
+    </video>
+  ))}
+</section>}

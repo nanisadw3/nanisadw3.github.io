@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { render, type CollectionEntry } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AgentTrace from "../components/AgentTrace.astro";
+import ProjectVideo from "../components/ProjectVideo.astro";
 import PageHero from "../components/PageHero.astro";
 import ProjectLinks from "../components/ProjectLinks.astro";
 import RepoMeta from "../components/RepoMeta.astro";
@@ -55,6 +56,8 @@ const altHref = (await hasTranslation("projects", otherLang(lang), slug))
       </figure>
 
       {live && <div class="mt-6"><LiveBox lang={lang} kind={live} /></div>}
+
+      <ProjectVideo lang={lang} slug={slug} />
 
       <div class="mt-16 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div class="min-w-0">
