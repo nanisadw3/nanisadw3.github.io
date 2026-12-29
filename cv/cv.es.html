@@ -30,7 +30,7 @@
   .contact a { text-decoration: underline; text-underline-offset: 2px; }
   .contact .links a { margin-left: 8px; }
 
-  section { border-top: 1px solid var(--line); padding: 5px 0 6px; }
+  section { border-top: 1px solid var(--line); padding: 4px 0 5px; }
   h2 { font-size: 7.4pt; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 4px; }
   .row { display: grid; grid-template-columns: 132px 1fr; gap: 12px; margin-bottom: 4px; }
   .row:last-child { margin-bottom: 0; }
@@ -50,7 +50,7 @@
   <header>
     <div>
       <div class="name">Iñaki Sobera<br>Sotomayor</div>
-      <div class="role">Ingeniero de IA ·<br>RAG y agentes en producción</div>
+      <div class="role">Ingeniero de IA ·<br>Agentes y RAG en producción</div>
     </div>
     <img class="photo" src="foto.jpg" alt="">
     <div class="contact">
@@ -63,25 +63,26 @@
 
   <section>
     <h2>Perfil</h2>
-    <p class="profile">Ingeniero en Sistemas Computacionales con IA corriendo en producción. En PEMEX diseñé, construí y opero una
-      plataforma RAG que responde preguntas en lenguaje natural sobre los reportes operativos del Sistema Nacional de Refinación,
-      citando la fuente. Fuera del trabajo publico servidores MCP de código abierto, como mcp-banxico (más de 1,700 descargas al mes
+    <p class="profile">Ingeniero en Sistemas Computacionales con IA corriendo en producción. En PEMEX diseñé, construí y opero un
+      agente de IA que responde preguntas en lenguaje natural sobre los reportes operativos del Sistema Nacional de Refinación,
+      citando la fuente. Fuera del trabajo publico servidores MCP de código abierto, como mcp-banxico (más de 2,000 descargas
       en PyPI), y contribuyo al kernel de Linux. Busco seguir aplicando IA donde elimine trabajo manual y el resultado se pueda medir.</p>
   </section>
 
   <section>
     <h2>Experiencia laboral</h2>
     <div class="row">
-      <div class="when">may. 2026 – actualidad</div>
+      <div class="when">desde jun. 2026</div>
       <div class="what">
-        <b>Analista en Tecnologías de Operación, PEMEX</b>
+        <b>Desarrollo de IA y automatización, PEMEX</b>
+        <div class="sub"><i>Profesionista en Formación (a partir del 4 de enero de 2027) · Servicio social (jun. – dic. 2026)</i></div>
         <ul>
-          <li>Diseñé y desplegué de punta a punta la plataforma RAG del SNR: un flujo propio en Python indexa día a día el reporte de
+          <li>Diseñé y desplegué Xerebro, de RAG a agente con seis herramientas que comprueba sus cifras de carga: un flujo propio en Python indexa día a día el reporte de
             las siete refinerías, y el sistema responde citando reporte, fecha y turno.</li>
           <li>Implementé una cascada de LLMs con failover automático e identificación de intención (conceptual/operativa/híbrida),
             disminuyendo errores por cuota y llamadas innecesarias a la base vectorial.</li>
-          <li>Automatizo captura y análisis con flujos de IA en n8n y Python, orquestados en Docker, reduciendo trabajo manual y
-            ofreciendo una PaaS interna para áreas usuarias.</li>
+          <li>Automatizo captura y análisis con flujos de IA en n8n y Python, orquestados en Docker.</li>
+          <li>Al concluir el servicio social me propusieron continuar. Carta de recomendación en inakisobera.me.</li>
         </ul>
       </div>
     </div>
@@ -93,14 +94,14 @@
       <div class="when">2026 – actualidad</div>
       <div class="what"><b>mcp-banxico — servidor MCP en PyPI</b>
         <div class="sub">Conecta a Claude, Cursor y otros agentes con la API oficial del Banco de México; cada respuesta trae fecha de
-          corte e ID de serie. Más de 1,700 descargas al mes, endpoint remoto público y la página Banxico al Día con 22 indicadores
+          corte e ID de serie. Más de 2,000 descargas, endpoint remoto público y la página Banxico al Día con 22 indicadores
           actualizados cada día hábil.</div>
         <div class="tech">Python · Model Context Protocol · PyPI · GitHub Actions · Nginx</div></div>
     </div>
     <div class="row">
       <div class="when">2026 – actualidad</div>
-      <div class="what"><b>Xerebro — RAG de reportes operativos del SNR</b> · en producción
-        <div class="tech">Python · Qdrant · Gemini / Groq · Flask · Docker · Linux · 85 pruebas automatizadas</div></div>
+      <div class="what"><b>Xerebro — agente sobre los reportes operativos del SNR</b> · en producción
+        <div class="tech">Python · Qdrant · Gemini / Groq · Flask · Docker · Linux · más de 1,400 pruebas automatizadas</div></div>
     </div>
     <div class="row">
       <div class="when">sep. – oct. 2026</div>
@@ -147,9 +148,9 @@
     <h2>Certificaciones</h2>
     <div class="certs">
       <div class="row"><div class="when">oct. 2025</div><div><b>Oracle AI Foundations</b> · Oracle (OCI)</div></div>
-      <div class="row"><div class="when">jul. 2025</div><div><b>Administración Avanzada de Linux</b> · Hack4u.io</div></div>
+      <div class="row"><div class="when">jul. 2025</div><div><b>Introducción a Linux</b> · Hack4u.io</div></div>
       <div class="row"><div class="when">2026</div><div><b>GitHub Foundations</b> · GitHub</div></div>
-      <div class="row"><div class="when">2024</div><div><b>Python Ofensivo</b> · Hack4u.io</div></div>
+      <div class="row"><div class="when">ene. 2026</div><div><b>Python Ofensivo</b> · Hack4u.io</div></div>
     </div>
   </section>
 

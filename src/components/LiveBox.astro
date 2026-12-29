@@ -13,7 +13,7 @@ interface Props {
 const { lang, kind } = Astro.props;
 const es = lang === "es";
 const date = (iso: string) => formatDate(lang, new Date(`${iso.slice(0, 10)}T12:00:00Z`));
-const cell = "rounded-lg border border-line bg-bg-dark px-4 py-3";
+const cell = "rounded-2xl bg-panel px-5 py-4";
 ---
 
 <div class="grid gap-2.5 font-mono sm:grid-cols-3" data-livebox={kind}>
@@ -23,7 +23,7 @@ const cell = "rounded-lg border border-line bg-bg-dark px-4 py-3";
       <div class={cell}><p class="text-xl font-bold text-fg">{formatNumber(lang, xerebro.fragments)}</p><p class="text-[11px] text-dim">{es ? "fragmentos en Qdrant" : "chunks in Qdrant"}</p></div>
       <div class={cell}><p class="text-xl font-bold text-fg">{xerebro.refineries.length}</p><p class="text-[11px] text-dim">{es ? "refinerías" : "refineries"}</p></div>
       <p class="text-[11px] text-dim sm:col-span-3">
-        <span class="text-green">●</span> {es ? "vía el servidor MCP de Xerebro · último reporte" : "via Xerebro's MCP server · latest report"} {date(xerebro.lastDate)} · {es ? "se actualiza a diario" : "refreshed daily"}
+        <span class="text-green">●</span> {es ? "vía el servidor MCP de Xerebro · último reporte" : "via Xerebro's MCP server · latest report"} {date(xerebro.lastDate)}
       </p>
     </>
   ) : (

@@ -1,0 +1,29 @@
+---
+// Text whose words rise out of a mask, one after another. Plays on load, or when the closest
+// .reveal enters the viewport if `onView` is set. Static without JavaScript or with reduced motion.
+interface Props {
+  text: string;
+  /** Position of the first word in the sequence, to chain several pieces. */
+  start?: number;
+  onView?: boolean;
+}
+
+const { text, start = 0, onView = false } = Astro.props;
+const words = text.split(" ");
+---
+
+{words.map((w, i) => (
+  <><span class="mask"><span class:list={["rise", onView && "on-view"]} style={`--i:${start + i}`}>{w}</span></span>{i < words.length - 1 && " "}</>
+))}
+
+<style>
+  /* The padding keeps descenders and accents inside the mask; the margin takes that space back. */
+  .mask { display: inline-block; overflow: clip; padding: 0.12em 0.04em 0.2em 0; margin: -0.12em -0.04em -0.2em 0; vertical-align: bottom; }
+  .rise { display: inline-block; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .rise { animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 80ms + 80ms) both; }
+    :global(.js) .rise.on-view { animation-play-state: paused; }
+    :global(.js .reveal.in) .rise.on-view { animation-play-state: running; }
+  }
+  @keyframes rise { from { transform: translateY(118%) rotate(5deg); } }
+</style>

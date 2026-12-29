@@ -17,10 +17,10 @@ const items = order.filter((k) => links[k] && !hide.includes(k)).map((k) => ({ h
 ---
 
 {items.length > 0 && (
-  <ul class="flex flex-wrap gap-2 font-mono text-xs">
+  <ul class="flex flex-wrap gap-2 text-[14px]">
     {items.map((l) => (
       <li class="relative z-10">
-        <a href={l.href} class="inline-flex items-center gap-1 rounded-md border border-line px-2.5 py-1 text-fg-2 transition-colors hover:border-blue hover:text-fg">
+        <a href={l.href} class="inline-flex items-center gap-1 rounded-full bg-white/[0.08] px-3.5 py-1.5 font-medium text-fg transition-colors hover:bg-white/[0.16]">
           {l.label} <span aria-hidden="true">↗</span>
         </a>
       </li>

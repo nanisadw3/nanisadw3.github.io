@@ -1,6 +1,6 @@
 ---
 title: How I connected Claude to Mexico's central bank
-description: AI assistants don't know what the dollar is worth today. That's how mcp-banxico was born, my MCP server that now gets over 1,700 downloads a month.
+description: AI assistants don't know what the dollar is worth today. That's how mcp-banxico was born, my MCP server with over 2,000 downloads so far.
 date: 2026-09-22
 tags: [MCP, Banxico, Python]
 ---
@@ -70,5 +70,5 @@ I recorded [a ten-minute uncut video](https://www.youtube.com/watch?v=saaD665cn9
 model (Qwen 2.5 on Ollama) and Claude Desktop go from "I don't have real-time access" to answering
 with the official exchange rate. The good part starts at 2:52.
 
-It's now over 1,700 downloads a month on PyPI, which for a niche Mexican project feels like a lot.
+It has passed 2,000 downloads on PyPI, which for a niche Mexican project feels like a lot.
 The code is on [GitHub](https://github.com/nanisadw3/mcp-banxico).

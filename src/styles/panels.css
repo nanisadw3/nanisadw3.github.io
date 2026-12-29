@@ -1,0 +1,56 @@
+/* Project panels, each with its own tint and a light that follows the pointer */
+.stack { display: grid; gap: 20px; }
+.work {
+  --tint: var(--color-blue);
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  border-radius: 32px;
+  background: color-mix(in srgb, var(--tint) 14%, var(--color-panel));
+  box-shadow: 0 -24px 50px -30px #000;
+}
+.work::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 0%), color-mix(in srgb, var(--tint) 24%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.work:hover::before { opacity: 1; }
+.work > * { position: relative; }
+.work-xerebro { --tint: var(--color-green); }
+.work-itzamna,
+.work-mcp-banxico { --tint: var(--color-mag); }
+.work-gordito { --tint: var(--color-orange); }
+.go {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: 28px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--color-bg-dark);
+  font-size: 22px;
+  transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.work:hover .go { transform: translateX(10px); }
+.work .shot { margin: 0 0 0 28px; overflow: hidden; border-top-left-radius: 18px; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: bottom right; }
+.work:hover .shot { transform: scale(1.03); }
+.work .demo { padding: 0 28px 32px; }
+@media (min-width: 1024px) {
+  .work { grid-template-columns: 1fr 1.15fr; align-items: center; min-height: 500px; }
+  .work .shot { align-self: end; margin: 56px 0 0; height: 444px; }
+  .work .demo { padding: 48px 56px 48px 0; }
+}
+/* Panels pile up while scrolling, when the window is tall enough to show one whole. */
+@media (min-width: 1024px) and (min-height: 700px) {
+  .stack { gap: 60px; }
+  .work { position: sticky; top: calc(36px + var(--i) * 26px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work:hover .shot,
+  .work:hover .go { transform: none; }
+}

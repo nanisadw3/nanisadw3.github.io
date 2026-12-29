@@ -3,17 +3,19 @@
 
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/mona-sans/wdth.css";
 
-/* Tokyo Night */
+/* Tokyo Night accents on a deeper background; the theme's own #1a1b26 is used for panels. */
 @theme {
-  --color-bg: #1a1b26;
-  --color-bg-dark: #16161e;
-  --color-panel: #1f2335;
-  --color-line: #292e42;
+  --color-bg: #11121a;
+  --color-bg-dark: #0c0d13;
+  --color-panel: #1a1b26;
+  --color-line: #272b3f;
   --color-line-strong: #414868;
   --color-fg: #c0caf5;
   --color-fg-2: #a9b1d6;
-  --color-dim: #565f89;
+  /* Lighter than the stock comment colour (#565f89), which fails WCAG AA on these backgrounds. */
+  --color-dim: #828bb8;
   --color-blue: #7aa2f7;
   --color-cyan: #7dcfff;
   --color-mag: #bb9af7;
@@ -24,6 +26,7 @@
   --color-arch: #1793d1;
 
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Mona Sans Variable", "Inter Variable", ui-sans-serif, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
@@ -35,6 +38,22 @@
 
   body {
     @apply bg-bg text-fg-2 font-sans antialiased;
+    /* Plain text shouldn't look editable: no blinking caret after a click (browsers draw one with
+       caret browsing on) and no text cursor over it. Text can still be selected and copied. */
+    caret-color: transparent;
+    cursor: default;
+  }
+
+  input,
+  textarea {
+    caret-color: auto;
+    cursor: text;
+  }
+
+  a,
+  button,
+  summary {
+    cursor: pointer;
   }
 
   ::selection {
@@ -58,23 +77,54 @@
   box-decoration-break: clone;
 }
 
+/* Display headings: Mona Sans, slightly expanded. */
+@utility display {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  word-spacing: 0.06em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
 /* Scroll reveal: content is visible by default and only hidden once JS opts in, so nothing
    depends on JavaScript to be readable. */
-.js .reveal {
+.js .reveal > * {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(36px);
   transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
+    opacity 0.8s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.js .reveal.in {
+.js .reveal > :nth-child(2) { transition-delay: 0.1s; }
+.js .reveal > :nth-child(n + 3) { transition-delay: 0.2s; }
+.js .reveal.in > * {
   opacity: 1;
   transform: none;
 }
 
+/* Entrance on page load, for what sits above the fold. `--d` delays it. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .enter { animation: enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(28px); } }
+
+/* Surface for lists of things: repos, small projects, notes. */
+@utility card {
+  border-radius: 24px;
+  background: var(--color-panel);
+  transition: background-color 0.3s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+a.card:hover,
+.card:has(> a:hover),
+.card.group:hover {
+  background: color-mix(in srgb, var(--color-blue) 13%, var(--color-panel));
+}
+
 /* Prose for case studies and posts */
 .prose-site {
-  @apply prose prose-invert max-w-[70ch] prose-headings:font-mono prose-headings:font-bold prose-headings:tracking-tight prose-a:text-cyan prose-a:no-underline hover:prose-a:underline prose-code:font-mono prose-code:text-mag prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-line prose-pre:bg-bg-dark;
+  @apply prose prose-invert max-w-[70ch] prose-lg prose-headings:font-display prose-headings:font-bold prose-headings:tracking-tight prose-h2:text-[1.7em] prose-pre:rounded-2xl prose-img:rounded-2xl prose-a:text-cyan prose-a:no-underline hover:prose-a:underline prose-code:font-mono prose-code:text-mag prose-code:before:content-none prose-code:after:content-none prose-pre:border prose-pre:border-line prose-pre:bg-bg-dark;
   --tw-prose-body: var(--color-fg-2);
   --tw-prose-headings: var(--color-fg);
   --tw-prose-bold: var(--color-fg);
@@ -99,8 +149,14 @@
     animation-duration: 0.01ms !important;
   }
 
-  .js .reveal {
+  .js .reveal > * {
     opacity: 1;
     transform: none;
   }
+}
+
+/* Documents growing from their thumbnail into the viewer */
+::view-transition-group(doc) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 1, 0.3, 1);
 }

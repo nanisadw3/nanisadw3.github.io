@@ -4,7 +4,8 @@ import { ClientRouter } from "astro:transitions";
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Footer from "../components/Footer.astro";
-import Dock from "../components/Dock.astro";
+import NavPanel from "../components/NavPanel.astro";
+import BackToTop from "../components/BackToTop.astro";
 import type { Lang } from "../i18n/ui.ts";
 import { otherLang, t } from "../i18n/utils.ts";
 
@@ -36,7 +37,7 @@ const esHref = lang === "es" ? Astro.url.pathname : altHref;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1a1b26" />
+    <meta name="theme-color" content="#11121a" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -68,23 +69,31 @@ const esHref = lang === "es" ? Astro.url.pathname : altHref;
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <!-- Opt into scroll-reveal styles only when JS runs; without JS everything stays visible. -->
-    <script is:inline>document.documentElement.classList.add("js");</script>
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      // Client-side navigation replaces the <html> attributes; restore the class before the new
+      // page paints, or its content shows for an instant and entrances start half done.
+      if (!window.jsClassKept) {
+        window.jsClassKept = true;
+        document.addEventListener("astro:after-swap", () => document.documentElement.classList.add("js"));
+      }
+    </script>
     <ClientRouter />
   </head>
   <body class="flex min-h-dvh flex-col">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-fg focus:px-3 focus:py-2 focus:text-bg">
       {t(lang, "nav.skip")}
     </a>
-    <main id="main" class="flex-1">
+    <NavPanel lang={lang} altHref={altHref} />
+    <main id="main" class="flex-1 outline-none">
       <slot />
     </main>
     <Footer lang={lang} />
-    <Dock lang={lang} altHref={altHref} />
+    <BackToTop lang={lang} />
 
     <script>
       // Reveal sections as they scroll into view. Re-runs after every client-side navigation.
       document.addEventListener("astro:page-load", () => {
-        document.documentElement.classList.add("js");
         const io = new IntersectionObserver(
           (entries) =>
             entries.forEach((e) => {
@@ -93,7 +102,7 @@ const esHref = lang === "es" ? Astro.url.pathname : altHref;
                 io.unobserve(e.target);
               }
             }),
-          { threshold: 0.12 },
+          { threshold: 0.08 },
         );
         document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
       });

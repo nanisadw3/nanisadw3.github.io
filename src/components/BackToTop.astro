@@ -1,0 +1,74 @@
+---
+// Appears after the first screen; the ring fills with the reading position.
+import type { Lang } from "../i18n/ui.ts";
+import { t } from "../i18n/utils.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<button type="button" class="top" data-top aria-label={t(lang, "nav.top")} title={t(lang, "nav.top")}>
+  <svg viewBox="0 0 56 56" aria-hidden="true">
+    <circle class="rail" cx="28" cy="28" r="26" />
+    <circle class="ring" cx="28" cy="28" r="26" pathLength="1" />
+    <g class="arrow"><path d="M28 37V19m-7.500 7.500L28 19l7.500 7.500" /></g>
+  </svg>
+</button>
+
+<style>
+  .top {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 30;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgb(26 27 38 / 0.94);
+    color: var(--color-fg);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(24px) scale(0.7);
+    transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.25s, visibility 0s 0.25s, background-color 0.25s, color 0.25s;
+  }
+  .top.show { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .top:hover { background: var(--color-blue); color: var(--color-bg-dark); }
+  svg { display: block; overflow: hidden; border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .rail { stroke: rgb(255 255 255 / 0.12); }
+  .ring { stroke: var(--color-green); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); transform: rotate(-90deg); transform-origin: center; }
+  .top:hover .ring { stroke: var(--color-bg-dark); }
+  @media (prefers-reduced-motion: no-preference) {
+    /* The arrow leaves through the top and comes back from below. */
+    .top:hover .arrow { animation: lift 0.5s cubic-bezier(0.6, 0, 0.3, 1); }
+  }
+  @keyframes lift {
+    49% { transform: translateY(-36px); }
+    50% { transform: translateY(36px); }
+  }
+</style>
+
+<script>
+  const update = () => {
+    const el = document.querySelector<HTMLElement>("[data-top]");
+    if (!el) return;
+    const range = document.documentElement.scrollHeight - innerHeight;
+    el.style.setProperty("--p", String(range > 0 ? Math.min(1, scrollY / range) : 0));
+    el.classList.toggle("show", scrollY > innerHeight * 0.7);
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  document.addEventListener("astro:page-load", update);
+  document.addEventListener("click", (e) => {
+    if (!(e.target as HTMLElement).closest("[data-top]")) return;
+    scrollTo({ top: 0 }); // smooth unless the visitor asked for less motion, see global.css
+    // The button is about to disappear: keep keyboard users at the start of the page.
+    const main = document.getElementById("main");
+    if (!main) return;
+    main.tabIndex = -1;
+    main.focus({ preventScroll: true });
+    main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+  });
+</script>

@@ -1,0 +1,220 @@
+---
+// Site navigation: a capsule that says where you are and unfolds into a panel with a preview of each
+// section. Shrinks to the logo while scrolling down. Keys 1–5 jump between sections.
+import { Image } from "astro:assets";
+import Logo from "./Logo.astro";
+import photo from "../assets/inaki.jpg";
+import logo from "../data/arch-logo.txt?raw";
+import { getPosts, getProjects } from "../content/queries.ts";
+import type { Lang } from "../i18n/ui.ts";
+import { localizePath, otherLang, t } from "../i18n/utils.ts";
+import { contact, profile } from "../data/profile.ts";
+
+interface Props {
+  lang: Lang;
+  altHref: string | null;
+}
+
+const { lang, altHref } = Astro.props;
+const es = lang === "es";
+const other = otherLang(lang);
+const switchHref = altHref ?? localizePath(other, "home");
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const items = (["home", "projects", "itzamna", "blog", "terminal"] as const).map((page, i) => {
+  const href = localizePath(lang, page);
+  const label = t(lang, `nav.${page}`);
+  return { page, href, key: i + 1, active: page === "home" ? path === href : path.startsWith(href), label: label[0].toUpperCase() + label.slice(1) };
+});
+const current = items.find((i) => i.active);
+const [post] = await getPosts(lang);
+const featured = (await getProjects(lang)).filter((p) => p.data.featured).map((p) => p.data.title.split(" — ")[0]);
+---
+
+<div class="cap" data-cap transition:name="nav" transition:animate="none">
+  <button type="button" class="head" aria-expanded="false" aria-controls="cap-panel" data-cap-toggle>
+    <Logo />
+    <span class="where display">{current?.label ?? "Iñaki Sobera"}</span>
+    {current && <span class="cite" aria-hidden="true">{current.key}</span>}
+    <span class="sr-only">{t(lang, "nav.menu")}</span>
+    <span class="lines" aria-hidden="true"><i></i><i></i></span>
+  </button>
+
+  <div class="fold">
+    <div class="clip">
+      <nav id="cap-panel" class="panel" aria-label={t(lang, "nav.sections")} data-show={current?.key ?? 1}>
+        <ul>
+          {items.map((i) => (
+            <li style={`--i:${i.key}`}>
+              <a href={i.href} class="big display" aria-current={i.active ? "page" : undefined} aria-keyshortcuts={String(i.key)} data-cap-item={i.key}>{i.label}<span class="cite" aria-hidden="true">{i.key}</span></a>
+            </li>
+          ))}
+        </ul>
+        <div class="views" aria-hidden="true">
+          <div class="view" data-v="1" style="--tint: var(--color-blue)">
+            <Image src={photo} alt="" width={240} height={240} class="size-28 rounded-full object-cover" />
+            <p>{profile[lang].role}</p>
+          </div>
+          <div class="view" data-v="2" style="--tint: var(--color-green)">
+            <div class="display text-[31px] leading-[1.12] text-fg">{featured.map((f) => <span class="block">{f}</span>)}</div>
+            <p>{es ? "y todo lo demás que he construido" : "and everything else I've built"}</p>
+          </div>
+          <div class="view" data-v="3" style="--tint: var(--color-mag)">
+            <img src="/images/itzamna-greca.svg" alt="" width="120" height="120" class="size-28" loading="lazy" />
+            <p>{es ? "Los datos públicos de México, listos para la IA" : "Mexico's public data, ready for AI"}</p>
+          </div>
+          <div class="view" data-v="4" style="--tint: var(--color-orange)">
+            <p class="display text-[25px] leading-[1.12] text-fg">{post?.data.title}</p>
+            <p>{es ? "La nota más reciente" : "Latest post"}</p>
+          </div>
+          <div class="view" data-v="5" style="--tint: var(--color-arch)">
+            <pre class="text-[7px] leading-[1.15] font-bold text-arch">{logo.trimEnd()}</pre>
+            <p>{es ? "Conóceme con comandos" : "Get to know me through commands"}</p>
+          </div>
+        </div>
+        <p class="extra">
+          <a href={switchHref} hreflang={other} lang={other} class="chip">{t(lang, "nav.switch")}</a>
+          <a href={contact.cv} class="chip">CV</a>
+          <a href={`mailto:${contact.email}`} class="chip">{contact.email}</a>
+        </p>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cap {
+    --full: min(820px, 100vw - 24px);
+    --ease: cubic-bezier(0.2, 1.15, 0.35, 1);
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    z-index: 40;
+    width: 268px;
+    max-width: calc(100vw - 24px);
+    overflow: hidden;
+    border-radius: 30px;
+    background: #1a1b26;
+    box-shadow: 0 18px 50px -18px #000, inset 0 0 0 1px rgb(255 255 255 / 0.09);
+    transform: translateX(-50%);
+    transition: width 0.6s var(--ease), border-radius 0.4s;
+  }
+  .cap.small:not(.open, :focus-within, :hover) { width: 60px; }
+  .cap.open { width: var(--full); }
+  .head > :not(:global(.logo)) { transition: opacity 0.25s; }
+  .cap.small:not(.open, :focus-within, :hover) .head > :not(:global(.logo)) { opacity: 0; }
+
+  .head { display: flex; align-items: center; gap: 10px; width: 100%; height: 60px; padding: 0 20px 0 10px; color: var(--color-fg); text-align: left; }
+  /* max-width: the reset would squeeze it to the collapsed capsule's content box, off centre. */
+  .head > :global(.logo) { flex: none; max-width: none; border-radius: 50%; }
+  .where { font-size: 18px; white-space: nowrap; }
+  .lines { position: relative; width: 22px; height: 12px; margin-left: auto; flex: none; }
+  .lines i { position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px; background: currentColor; transition: transform 0.4s var(--ease); }
+  .lines i:last-child { bottom: 0; }
+  .open .lines i:first-child { transform: translateY(5px) rotate(45deg); }
+  .open .lines i:last-child { transform: translateY(-5px) rotate(-45deg); }
+
+  .cite { display: grid; place-items: center; flex: none; width: 19px; height: 19px; border-radius: 6px; background: rgb(255 255 255 / 0.1); color: var(--color-fg-2); font: 700 11px / 1 var(--font-mono); letter-spacing: 0; transition: transform 0.35s var(--ease); }
+  .head .cite, [aria-current] .cite { background: var(--color-green); color: var(--color-bg-dark); }
+
+  .fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s var(--ease); }
+  .open .fold { grid-template-rows: 1fr; }
+  .clip { min-height: 0; overflow: hidden; }
+  /* Laid out at its final width from the start, so nothing reflows while the capsule grows. */
+  .panel {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px 28px;
+    width: var(--full);
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+    padding: 10px 20px 20px 28px;
+  }
+  .big { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; font-size: clamp(2.3rem, 5.4vw, 3.3rem); color: var(--color-fg); transition: transform 0.4s var(--ease), color 0.2s; }
+  .big:hover, .big:focus-visible { color: var(--color-blue); transform: translateX(10px); }
+  .big:hover .cite { transform: rotate(-8deg) scale(1.1); }
+
+  .views { position: relative; overflow: hidden; min-height: 300px; border-radius: 22px; }
+  .view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 26px;
+    background: color-mix(in srgb, var(--tint) 24%, var(--color-bg-dark));
+    font-size: 15.5px;
+    font-weight: 500;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s 0.5s;
+  }
+  [data-show="1"] [data-v="1"], [data-show="2"] [data-v="2"], [data-show="3"] [data-v="3"], [data-show="4"] [data-v="4"], [data-show="5"] [data-v="5"] {
+    z-index: 1;
+    clip-path: inset(0);
+    transition-delay: 0s;
+  }
+  /* Closed: out of the tab order. Without JavaScript the panel simply stays open in the page. */
+  :global(.js) .cap:not(.open) .panel { visibility: hidden; transition: visibility 0s 0.5s; }
+  :global(html:not(.js)) .cap { position: static; width: auto; margin: 12px; transform: none; }
+  :global(html:not(.js)) .fold { grid-template-rows: 1fr; }
+
+  .extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 9px; }
+  .chip { border-radius: 999px; background: rgb(255 255 255 / 0.08); padding: 9px 16px; color: var(--color-fg); font-size: 14.5px; font-weight: 500; transition: background-color 0.2s; }
+  .chip:hover { background: rgb(255 255 255 / 0.16); }
+
+  @media (max-width: 639px) {
+    .panel { grid-template-columns: 1fr; padding-inline: 22px; }
+    .views { display: none; }
+    .big { font-size: clamp(2.5rem, 12.5vw, 3.6rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .open .panel li { animation: up 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 45ms) both; }
+  }
+  @keyframes up { from { opacity: 0; transform: translateY(34px); } }
+</style>
+
+<script>
+  const cap = () => document.querySelector<HTMLElement>("[data-cap]");
+  const set = (open: boolean) => {
+    const el = cap();
+    if (!el || el.classList.contains("open") === open) return;
+    el.classList.toggle("open", open);
+    el.querySelector("[data-cap-toggle]")!.setAttribute("aria-expanded", String(open));
+  };
+  document.addEventListener("click", (e) => {
+    const el = e.target as HTMLElement;
+    if (el.closest("[data-cap-toggle]")) set(!cap()!.classList.contains("open"));
+    else if (!el.closest("[data-cap]") || el.closest("[data-cap] a")) set(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !cap()?.classList.contains("open")) return;
+    set(false);
+    cap()!.querySelector<HTMLElement>("[data-cap-toggle]")!.focus();
+  });
+  // Number keys go to the sections (ignored while typing, with modifiers or behind a dialog).
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !/^[1-5]$/.test(e.key)) return;
+    if ((e.target as HTMLElement).closest("input, textarea, select, dialog, [contenteditable='true']")) return;
+    e.preventDefault();
+    document.querySelector<HTMLAnchorElement>(`[data-cap-item="${e.key}"]`)?.click();
+  });
+  // The preview follows the section under the pointer or the focus.
+  const show = (e: Event) => {
+    const item = (e.target as HTMLElement).closest?.<HTMLElement>("[data-cap-item]");
+    if (item) item.closest<HTMLElement>(".panel")!.dataset.show = item.dataset.capItem;
+  };
+  document.addEventListener("pointerover", show);
+  document.addEventListener("focusin", show);
+
+  let last = 0;
+  addEventListener(
+    "scroll",
+    () => {
+      const y = Math.max(0, scrollY);
+      if (Math.abs(y - last) < 6) return;
+      cap()?.classList.toggle("small", y > last && y > 120);
+      if (y > last + 6) set(false);
+      last = y;
+    },
+    { passive: true },
+  );
+</script>

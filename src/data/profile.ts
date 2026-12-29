@@ -26,14 +26,25 @@ export const kernel = {
   ],
 } as const;
 
-/** wa.me link that opens a chat with a greeting already typed in the visitor's language. */
-export function whatsappUrl(lang: Lang): string {
-  const text =
-    lang === "es"
-      ? "Hola Iñaki, vi tu página y me gustaría platicar contigo sobre una oportunidad en IA."
-      : "Hi Iñaki, I saw your website and would like to talk with you about an AI opportunity.";
-  return `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
-}
+/** Opening messages offered in the contact section, by reason. */
+export const contactMessages: Record<Lang, { label: string; text: string }[]> = {
+  es: [
+    { label: "Una vacante", text: "Hola Iñaki, vi tu página y me gustaría platicar contigo sobre una vacante en IA." },
+    { label: "Un proyecto", text: "Hola Iñaki, vi tu página y tengo un proyecto de IA en el que podrías ayudarme." },
+    { label: "Solo saludar", text: "Hola Iñaki, vi tu página y quise pasar a saludar." },
+  ],
+  en: [
+    { label: "A job", text: "Hi Iñaki, I saw your website and would like to talk with you about an AI role." },
+    { label: "A project", text: "Hi Iñaki, I saw your website and have an AI project you could help me with." },
+    { label: "Just saying hi", text: "Hi Iñaki, I saw your website and wanted to say hi." },
+  ],
+};
+
+/** wa.me link that opens a chat with the message already typed. */
+export const whatsappUrl = (text: string) => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(text)}`;
+
+export const mailUrl = (subject: string, body: string) =>
+  `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
 /** Which live number backs a specialty's evidence line (see src/data/live.json). */
 export type Evidence = "xerebro" | "pypi" | "gordito";
@@ -49,19 +60,31 @@ export interface Specialty {
 export interface Profile {
   name: { first: string; last: string };
   role: string;
+  /** Hero headline: `lead` in plain text, `accent` in the brand gradient. */
+  headline: { lead: string; accent: string };
   summary: string;
+  about: { paragraphs: string[]; motto: string };
+  /** Milestones, oldest first. */
+  timeline: { date: string; title: string; text: string }[];
+  /** Projects shown with an image on the home page. `page` is a project slug or "itzamna". */
+  work: { page: string; title: string; text: string; proof: string }[];
+  recommendation: { quote: string; author: string; org: string; note?: string };
+  /** Hero panel: questions about me; [n] in the answer points to sources[n - 1]. */
+  ask: { q: string; a: string; sources: { label: string; href: string }[] }[];
   specialties: Specialty[];
   also: string;
   experience: {
     period: string;
     role: string;
     company: string;
+    /** Successive roles in the same place, newest first. */
+    stages: { label: string; period: string }[];
     text: string;
     highlights: { title: string; text: string }[];
     tags: string[];
   }[];
   education: { period: string; title: string; place: string; note?: string }[];
-  certifications: { title: string; issuer?: string; date: string; file?: string; verifyUrl?: string }[];
+  certifications: { title: string; issuer?: string; date: string; doc?: "oracle" | "linux" | "python"; verifyUrl?: string }[];
   /** neofetch rows; values may contain {repos} which is replaced with the live repo count. */
   neofetch: [string, string][];
 }
@@ -73,9 +96,41 @@ const hack4uVerify = "https://hack4u.io/check-certificate/";
 export const profile: Record<Lang, Profile> = {
   es: {
     name: { first: "Iñaki", last: "Sobera Sotomayor" },
-    role: "Ingeniero de IA · RAG y agentes en producción",
+    role: "Ingeniero de IA · agentes y RAG en producción",
+    headline: { lead: "Construyo IA que", accent: "cita sus fuentes." },
     summary:
-      "Diseño y opero sistemas de IA que se pueden verificar: un RAG en producción en PEMEX y servidores MCP de código abierto que conectan agentes con datos oficiales.",
+      "Puse en producción un agente de IA en PEMEX y publico servidores MCP de código abierto que conectan agentes con los datos oficiales de México.",
+    about: {
+      paragraphs: [
+        "Mi GitHub no empieza con IA: empieza con un comparador de textos y una máquina de café. En 2025 hice un detector de objetos con YOLO, vi a la computadora reconocer una taza y ahí me picó el bicho.",
+        "Meses después estaba en PEMEX construyendo un RAG con datos reales, donde aprendí lo que no sale en los tutoriales: zonas horarias, reportes que se comen a otros y gente que pregunta como habla.",
+        "Hoy también contribuyo al kernel de Linux y construyo Itzamná, para que la IA responda sobre México con datos oficiales y no con números inventados.",
+      ],
+      motto: "Si no cita la fuente, no sirve.",
+    },
+    timeline: [
+      { date: "mar 2024", title: "Primeros repos", text: "Un comparador de textos y mucho Java." },
+      { date: "oct 2025", title: "YOLO Vision", text: "Mi primer proyecto que se sintió como IA." },
+      { date: "jun 2026", title: "PEMEX", text: "Servicio social y primer commit de Xerebro." },
+      { date: "sep 2026", title: "Kernel de Linux", text: "Mi primer parche aceptado." },
+      { date: "oct 2026", title: "Itzamná", text: "Datos públicos de México para la IA." },
+      { date: "ene 2027", title: "Profesionista en Formación", text: "Sigo en PEMEX a partir del 4 de enero." },
+    ],
+    work: [
+      { page: "xerebro", title: "Xerebro", text: "Empezó como un RAG y ya es un agente: decide qué consultar en los reportes de las refinerías, comprueba sus cifras y contesta citando la fuente. Lo diseñé, lo construí y lo opero.", proof: "7 refinerías · un reporte nuevo cada día" },
+      { page: "itzamna", title: "Itzamná", text: "Una familia de servidores MCP que conecta a la IA con Banxico, INEGI y las demás fuentes oficiales de México.", proof: "mcp-banxico y mcp-inegi, ya en PyPI" },
+      { page: "gordito", title: "Gordito", text: "Un agente que vive en tu terminal, corre con modelos locales y usa herramientas de verdad: archivos, web y navegador.", proof: "Ollama + MCP · sin mandar tus archivos a una API" },
+    ],
+    recommendation: {
+      quote: "Expreso mi reconocimiento por su desempeño, recomendándolo ampliamente por su responsabilidad, disposición y calidad profesional.",
+      author: "Gerente de Ingeniería de Procesos y Mejora Operativa de Petrolíferos",
+      org: "Petróleos Mexicanos · 1 de diciembre de 2026",
+    },
+    ask: [
+      { q: "¿Qué hiciste en PEMEX?", a: "Diseñé y puse en producción Xerebro, un agente que responde sobre los reportes diarios de siete refinerías [1]. Lo empecé durante mi servicio social, y la gerencia me recomienda ampliamente [2].", sources: [{ label: "Caso de estudio", href: "/proyectos/xerebro/" }, { label: "Carta de recomendación", href: "#recomendacion" }] },
+      { q: "¿De verdad estás en el kernel?", a: "Sí. Greg Kroah-Hartman aceptó tres parches míos para el driver WiFi rtl8723bs [1]. Son limpiezas chiquitas, 32 líneas menos en total, y cuento cómo fue en el blog [2].", sources: [{ label: "Commits en git.kernel.org", href: kernel.contribUrl }, { label: "Nota del blog", href: "/blog/dos-parches-mas-kernel/" }] },
+      { q: "¿Qué es Itzamná?", a: "Servidores MCP que conectan a la IA con los datos oficiales de México. Ya publiqué el de Banxico [1] y el de INEGI [2]; faltan el SAT y los precios de la gasolina [3].", sources: [{ label: "mcp-banxico", href: "https://pypi.org/project/mcp-banxico/" }, { label: "mcp-inegi", href: "https://pypi.org/project/mcp-inegi/" }, { label: "Página del proyecto", href: "/itzamna/" }] },
+    ],
     specialties: [
       {
         path: "rag/",
@@ -102,14 +157,18 @@ export const profile: Record<Lang, Profile> = {
     also: "automatización con n8n y Python · infra: Docker, Nginx, systemd, Linux, Ollama",
     experience: [
       {
-        period: "may 2026 — hoy",
-        role: "Analista en Tecnologías de Operación",
+        period: "desde jun 2026",
+        role: "Desarrollo de IA y automatización",
         company: "PEMEX",
-        text: "Diseñé y opero la plataforma RAG del Sistema Nacional de Refinación, con cascada de LLMs y failover; automatizo procesos con n8n, Python y Docker.",
+        stages: [
+          { label: "Profesionista en Formación", period: "a partir del 4 ene 2027" },
+          { label: "Servicio social", period: "jun — dic 2026" },
+        ],
+        text: "Durante mi servicio social diseñé y puse en producción Xerebro, el RAG que responde sobre los reportes diarios del Sistema Nacional de Refinación. Al terminar, me propusieron continuar, y en diciembre lo convertí en un agente.",
         highlights: [
           {
-            title: "Plataforma RAG del SNR, de punta a punta",
-            text: "Responde en lenguaje natural sobre los reportes operativos de las siete refinerías, citando el reporte, la fecha y el turno de cada dato.",
+            title: "Xerebro, de RAG a agente",
+            text: "Elige entre seis herramientas para consultar los reportes de las siete refinerías, comprueba las cifras de carga antes de contestar y deja ver cómo llegó a la respuesta.",
           },
           {
             title: "Cascada de LLMs con failover",
@@ -120,7 +179,7 @@ export const profile: Record<Lang, Profile> = {
             text: "Flujos en n8n y Python orquestados en Docker que reducen captura manual, y dashboards de Power BI con métricas operativas.",
           },
         ],
-        tags: ["RAG", "Qdrant", "Gemini/Groq", "n8n", "Python", "Docker", "Power BI"],
+        tags: ["Agentes", "RAG", "Qdrant", "Gemini/Groq", "n8n", "Python", "Docker", "Power BI"],
       },
     ],
     education: [
@@ -128,17 +187,17 @@ export const profile: Record<Lang, Profile> = {
       { period: "2023 — 2026", title: "Ingeniería en Sistemas Computacionales", place: "UNITEC Campus Atizapán", note: "Egresado, en proceso de titulación. Proyecto destacado: videojuego con agentes controlados por IA." },
     ],
     certifications: [
-      { title: "Oracle AI Foundations", issuer: "Oracle", date: "oct 2025", file: "/cr/eCertificate.pdf", verifyUrl: oracleVerify },
-      { title: "Linux avanzado", issuer: "Hack4u", date: "jul 2025", file: "/cr/inaki_sobera_cr_linux.pdf", verifyUrl: hack4uVerify },
-      { title: "Python ofensivo", issuer: "Hack4u", date: "2024", file: "/cr/inaki_sobera_cr_python.pdf", verifyUrl: hack4uVerify },
+      { title: "Oracle AI Foundations", issuer: "Oracle", date: "oct 2025", doc: "oracle", verifyUrl: oracleVerify },
+      { title: "Introducción a Linux", issuer: "Hack4u", date: "jul 2025", doc: "linux", verifyUrl: hack4uVerify },
+      { title: "Python ofensivo", issuer: "Hack4u", date: "ene 2026", doc: "python", verifyUrl: hack4uVerify },
       { title: "GitHub Foundations", issuer: "GitHub", date: "2026" },
     ],
     neofetch: [
       ["OS", "Ingeniero de IA x86_64"],
-      ["Host", "PEMEX · Tec. de Operación"],
+      ["Host", "PEMEX · IA y automatización"],
       ["Kernel", "Linux · 3 parches aceptados"],
       ["Uptime", "3 años programando"],
-      ["Packages", "{repos} (github), 1 (pypi)"],
+      ["Packages", "{repos} (github), 2 (pypi)"],
       ["Shell", "zsh"],
       ["Editor", "Neovim"],
       ["Languages", "Python, Java, TS, SQL"],
@@ -150,9 +209,42 @@ export const profile: Record<Lang, Profile> = {
   },
   en: {
     name: { first: "Iñaki", last: "Sobera Sotomayor" },
-    role: "AI engineer · RAG and agents in production",
+    role: "AI engineer · agents and RAG in production",
+    headline: { lead: "I build AI that", accent: "cites its sources." },
     summary:
-      "I design and run AI systems you can verify: a production RAG at PEMEX and open-source MCP servers that connect agents to official data.",
+      "I put an AI agent into production at PEMEX, and I publish open-source MCP servers that connect agents to Mexico's official data.",
+    about: {
+      paragraphs: [
+        "My GitHub doesn't start with AI: it starts with a text comparer and a coffee machine. In 2025 I built an object detector with YOLO, watched the computer recognize a cup, and got hooked.",
+        "Months later I was at PEMEX building a RAG on real data, learning what tutorials leave out: time zones, reports that drown out other reports, and people who ask questions the way they talk.",
+        "Today I also contribute to the Linux kernel and build Itzamná, so AI can answer questions about Mexico with official data instead of made-up numbers.",
+      ],
+      motto: "If it doesn't cite the source, it's no use.",
+    },
+    timeline: [
+      { date: "Mar 2024", title: "First repos", text: "A text comparer and a lot of Java." },
+      { date: "Oct 2025", title: "YOLO Vision", text: "My first project that felt like AI." },
+      { date: "Jun 2026", title: "PEMEX", text: "Social service and Xerebro's first commit." },
+      { date: "Sep 2026", title: "Linux kernel", text: "My first accepted patch." },
+      { date: "Oct 2026", title: "Itzamná", text: "Mexico's public data, ready for AI." },
+      { date: "Jan 2027", title: "Professional in Training", text: "Staying at PEMEX from January 4." },
+    ],
+    work: [
+      { page: "xerebro", title: "Xerebro", text: "It started as a RAG and is now an agent: it decides what to look up in the refineries' reports, checks its figures and answers citing the source. I designed it, built it and run it.", proof: "7 refineries · a new report every day" },
+      { page: "itzamna", title: "Itzamná", text: "A family of MCP servers connecting AI to Banxico, INEGI and Mexico's other official sources.", proof: "mcp-banxico and mcp-inegi, already on PyPI" },
+      { page: "gordito", title: "Gordito", text: "An agent that lives in your terminal, runs on local models and uses real tools: files, web and browser.", proof: "Ollama + MCP · your files never go to an API" },
+    ],
+    recommendation: {
+      quote: "I express my recognition of Iñaki's performance, and my strong recommendation for responsibility, willingness and professional quality.",
+      author: "Manager of Process Engineering and Operational Improvement for Petroleum Products",
+      org: "Petróleos Mexicanos · December 1, 2026",
+      note: "Translated from Spanish",
+    },
+    ask: [
+      { q: "What did you do at PEMEX?", a: "I designed Xerebro and put it into production: an agent that answers questions about the daily reports of seven refineries [1]. I started it during my social service, and my manager's office strongly recommends me [2].", sources: [{ label: "Case study", href: "/en/projects/xerebro/" }, { label: "Recommendation letter", href: "#recomendacion" }] },
+      { q: "Are you really in the kernel?", a: "Yes. Greg Kroah-Hartman accepted three of my patches to the rtl8723bs WiFi driver [1]. They're small cleanups, 32 fewer lines in total, and I tell the story on the blog [2].", sources: [{ label: "Commits on git.kernel.org", href: kernel.contribUrl }, { label: "Blog post", href: "/en/blog/dos-parches-mas-kernel/" }] },
+      { q: "What is Itzamná?", a: "MCP servers that connect AI to Mexico's official data. Banxico [1] and INEGI [2] are already published; the tax authority and fuel prices come next [3].", sources: [{ label: "mcp-banxico", href: "https://pypi.org/project/mcp-banxico/" }, { label: "mcp-inegi", href: "https://pypi.org/project/mcp-inegi/" }, { label: "Project page", href: "/en/itzamna/" }] },
+    ],
     specialties: [
       {
         path: "rag/",
@@ -179,14 +271,18 @@ export const profile: Record<Lang, Profile> = {
     also: "automation with n8n and Python · infra: Docker, Nginx, systemd, Linux, Ollama",
     experience: [
       {
-        period: "May 2026 — now",
-        role: "Operations Technology Analyst",
+        period: "since Jun 2026",
+        role: "AI and automation development",
         company: "PEMEX",
-        text: "Designed and run the RAG platform of Mexico's National Refining System, with an LLM cascade and failover; I automate processes with n8n, Python and Docker.",
+        stages: [
+          { label: "Professional in Training program", period: "from Jan 4, 2027" },
+          { label: "Social service (required for a Mexican degree)", period: "Jun — Dec 2026" },
+        ],
+        text: "During my social service I designed Xerebro and put it into production: the RAG that answers questions about the daily reports of Mexico's National Refining System. When it ended, they asked me to stay on, and in December I turned it into an agent.",
         highlights: [
           {
-            title: "Refining System RAG platform, end to end",
-            text: "Answers natural-language questions about the operational reports of all seven refineries, citing the report, date and shift behind each fact.",
+            title: "Xerebro, from RAG to agent",
+            text: "Picks from six tools to query the reports of all seven refineries, checks throughput figures before answering and shows how it got there.",
           },
           {
             title: "LLM cascade with failover",
@@ -197,7 +293,7 @@ export const profile: Record<Lang, Profile> = {
             text: "n8n and Python workflows orchestrated with Docker that cut manual data entry, plus Power BI dashboards for operational metrics.",
           },
         ],
-        tags: ["RAG", "Qdrant", "Gemini/Groq", "n8n", "Python", "Docker", "Power BI"],
+        tags: ["Agents", "RAG", "Qdrant", "Gemini/Groq", "n8n", "Python", "Docker", "Power BI"],
       },
     ],
     education: [
@@ -205,17 +301,17 @@ export const profile: Record<Lang, Profile> = {
       { period: "2023 — 2026", title: "B.Eng. Computer Systems Engineering", place: "UNITEC Campus Atizapán", note: "Coursework completed, degree in process. Highlight project: a game with AI-controlled agents." },
     ],
     certifications: [
-      { title: "Oracle AI Foundations", issuer: "Oracle", date: "Oct 2025", file: "/cr/eCertificate.pdf", verifyUrl: oracleVerify },
-      { title: "Advanced Linux", issuer: "Hack4u", date: "Jul 2025", file: "/cr/inaki_sobera_cr_linux.pdf", verifyUrl: hack4uVerify },
-      { title: "Offensive Python", issuer: "Hack4u", date: "2024", file: "/cr/inaki_sobera_cr_python.pdf", verifyUrl: hack4uVerify },
+      { title: "Oracle AI Foundations", issuer: "Oracle", date: "Oct 2025", doc: "oracle", verifyUrl: oracleVerify },
+      { title: "Introduction to Linux", issuer: "Hack4u", date: "Jul 2025", doc: "linux", verifyUrl: hack4uVerify },
+      { title: "Offensive Python", issuer: "Hack4u", date: "Jan 2026", doc: "python", verifyUrl: hack4uVerify },
       { title: "GitHub Foundations", issuer: "GitHub", date: "2026" },
     ],
     neofetch: [
       ["OS", "AI Engineer x86_64"],
-      ["Host", "PEMEX · Operations Tech"],
+      ["Host", "PEMEX · AI & automation"],
       ["Kernel", "Linux · 3 patches accepted"],
       ["Uptime", "3 years coding"],
-      ["Packages", "{repos} (github), 1 (pypi)"],
+      ["Packages", "{repos} (github), 2 (pypi)"],
       ["Shell", "zsh"],
       ["Editor", "Neovim"],
       ["Languages", "Python, Java, TS, SQL"],

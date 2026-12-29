@@ -26,7 +26,7 @@ fuente pública importante de México, que sigan las mismas reglas:
 - **Hechos en México, en español**, para los casos de uso de aquí: facturas, CETES, inflación,
   negocios de tu colonia.
 
-El primero ya existe: mcp-banxico, con más de mil descargas al mes en PyPI. Los siguientes son
+El primero ya existe: mcp-banxico, con más de 2,000 descargas en PyPI. Los siguientes son
 **mcp-inegi** (indicadores económicos y el directorio de más de 5 millones de negocios), **mcp-sat**
 (para saber si una factura es válida y si el emisor está en la lista 69-B) y **mcp-gasolina**
 (precios por estación).

@@ -8,10 +8,15 @@ import logo from "../data/arch-logo.txt?raw";
 
 interface Props {
   lang: Lang;
+  /** Only the rows that say something about me at a glance. */
+  compact?: boolean;
 }
 
-const { lang } = Astro.props;
-const rows = profile[lang].neofetch.map(([k, v]) => [k, v.replace("{repos}", String(github.repos))]);
+const { lang, compact = false } = Astro.props;
+const essentials = ["OS", "Host", "Kernel", "Uptime", "Packages", "Editor", "AI", "Infra"];
+const rows = profile[lang].neofetch
+  .filter(([k]) => !compact || essentials.includes(k))
+  .map(([k, v]) => [k, v.replace("{repos}", String(github.repos))]);
 
 const palette = ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7", "#7dcfff", "#c0caf5"];
 ---
@@ -21,8 +26,8 @@ const palette = ["#15161e", "#f7768e", "#9ece6a", "#e0af68", "#7aa2f7", "#bb9af7
     <i class="size-2.5 rounded-full bg-red"></i><i class="size-2.5 rounded-full bg-yellow"></i><i class="size-2.5 rounded-full bg-green"></i>
     <span class="ml-2">inaki@arch: ~</span>
   </div>
-  <div class="flex items-start gap-5 overflow-x-auto p-4 sm:p-5">
-    <pre class="hidden shrink-0 text-[10px] leading-[1.18] font-bold text-arch md:block" aria-hidden="true">{logo.trimEnd()}</pre>
+  <div class:list={["flex items-start overflow-x-auto p-4 sm:p-5", compact ? "gap-4" : "gap-5"]}>
+    <pre class:list={["hidden shrink-0 font-bold text-arch md:block", compact ? "text-[7px] leading-[1.25] lg:hidden xl:block" : "text-[10px] leading-[1.18]"]} aria-hidden="true">{logo.trimEnd()}</pre>
     <div class="min-w-0 leading-[1.62] whitespace-nowrap">
       <p><span class="font-bold text-arch">inaki</span><span class="text-dim">@</span><span class="font-bold text-arch">arch</span></p>
       <p class="text-dim">-----------------------</p>

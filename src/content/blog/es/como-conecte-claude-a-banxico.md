@@ -1,6 +1,6 @@
 ---
 title: Cómo conecté Claude al Banco de México
-description: Los asistentes de IA no saben cuánto vale hoy el dólar. Así nació mcp-banxico, mi servidor MCP que hoy pasa de 1,700 descargas al mes.
+description: Los asistentes de IA no saben cuánto vale hoy el dólar. Así nació mcp-banxico, mi servidor MCP que ya pasa de 2,000 descargas.
 date: 2026-09-22
 tags: [MCP, Banxico, Python]
 ---
@@ -72,5 +72,5 @@ Grabé [un video de diez minutos sin cortes](https://www.youtube.com/watch?v=saa
 modelo local (Qwen 2.5 en Ollama) y Claude Desktop pasan de "no tengo acceso en tiempo real" a
 contestar con el tipo de cambio oficial. Lo bueno empieza en el minuto 2:52.
 
-Hoy anda arriba de las 1,700 descargas al mes en PyPI, que para un proyecto de nicho mexicano
+Ya pasa de las 2,000 descargas en PyPI, que para un proyecto de nicho mexicano
 se me hace muchísimo. El código está en [GitHub](https://github.com/nanisadw3/mcp-banxico).

@@ -1,0 +1,117 @@
+---
+// Contact: pick a reason and the message writes itself, ready to go out by WhatsApp or email.
+import type { Lang } from "../i18n/ui.ts";
+import { contact, contactMessages, mailUrl, whatsappUrl } from "../data/profile.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const es = lang === "es";
+const messages = contactMessages[lang];
+const links = [
+  { label: "LinkedIn", href: contact.linkedin },
+  { label: "GitHub", href: contact.github },
+  { label: "CV", href: contact.cv },
+];
+---
+
+<div class="contact" data-contact>
+  <fieldset class="why">
+    <legend>{es ? "¿De qué hablamos?" : "What is it about?"}</legend>
+    <div class="chips">
+      {messages.map((m, i) => (
+        <label>
+          <input type="radio" name="contact-reason" class="sr-only" checked={i === 0} data-text={m.text} data-wa={whatsappUrl(m.text)} data-mail={mailUrl(m.label, m.text)} />
+          <span>{m.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="msg">
+    <!-- Every message sits in the same cell, so the bubble never changes size. -->
+    {messages.map((m) => <p class="size" aria-hidden="true">{m.text}</p>)}
+    <p data-msg>{messages[0].text}</p>
+  </div>
+
+  <div class="send">
+    <a href={whatsappUrl(messages[0].text)} target="_blank" rel="noopener" class="big wa" data-send="wa">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.8h-.01a9.8 9.8 0 0 1-5-1.37l-.36-.21-3.72.98 1-3.63-.24-.37a9.78 9.78 0 0 1-1.5-5.21c0-5.41 4.41-9.82 9.84-9.82 2.63 0 5.1 1.03 6.95 2.88a9.76 9.76 0 0 1 2.88 6.95c0 5.42-4.41 9.83-9.84 9.83zm8.37-18.2A11.76 11.76 0 0 0 12.05 0C5.5 0 .17 5.33.16 11.88c0 2.1.55 4.14 1.59 5.94L.06 24l6.33-1.66a11.88 11.88 0 0 0 5.66 1.44h.01c6.55 0 11.88-5.33 11.89-11.88 0-3.18-1.24-6.16-3.48-8.41z"/></svg>
+      <span>{es ? "Enviar por WhatsApp" : "Send on WhatsApp"}</span><i aria-hidden="true">→</i>
+    </a>
+    <a href={mailUrl(messages[0].label, messages[0].text)} class="big mail" data-send="mail">
+      <svg viewBox="0 0 24 24" class="line" aria-hidden="true"><rect x="2.500" y="4.500" width="19" height="15" rx="3.500" /><path d="m3.500 7.500 8.500 6 8.500-6" /></svg>
+      <span>{es ? "Enviar por correo" : "Send by email"}</span><i aria-hidden="true">→</i>
+    </a>
+  </div>
+
+  <p class="also">
+    {links.map((l) => <a href={l.href}>{l.label} <span aria-hidden="true">↗</span></a>)}
+    <a href={`mailto:${contact.email}`}>{contact.email}</a>
+  </p>
+</div>
+
+<style>
+  .contact { max-width: 720px; }
+  legend { font-size: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+  .chips span { display: block; padding: 11px 19px; border-radius: 999px; background: rgb(255 255 255 / 0.07); color: var(--color-fg); font-size: 16px; font-weight: 500; cursor: pointer; transition: background-color 0.25s, color 0.25s, transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .chips span:hover { background: rgb(255 255 255 / 0.14); }
+  .chips label:active span { transform: scale(0.95); }
+  .chips input:checked + span { background: var(--color-fg); color: var(--color-bg-dark); }
+  .chips input:focus-visible + span { outline: 2px solid var(--color-blue); outline-offset: 3px; }
+
+  .msg { display: grid; margin-top: 20px; padding: 22px 26px; border-radius: 28px 28px 8px 28px; background: var(--color-panel); color: var(--color-fg); font-size: clamp(18px, 2.2vw, 22px); line-height: 1.45; }
+  .msg p { grid-area: 1 / 1; }
+  .size { visibility: hidden; }
+  .msg.typing [data-msg]::after { content: ""; display: inline-block; width: 0.5em; height: 1.05em; margin-left: 2px; vertical-align: -0.18em; background: var(--color-green); }
+
+  .send { display: grid; gap: 10px; margin-top: 14px; }
+  @media (min-width: 560px) { .send { grid-template-columns: 1fr 1fr; } }
+  .big { position: relative; display: flex; align-items: center; gap: 13px; overflow: hidden; height: 72px; padding: 0 24px; border-radius: 24px; color: var(--color-bg-dark); font-size: 17.5px; font-weight: 700; transition: transform 0.2s, filter 0.25s; }
+  .big:hover { filter: brightness(1.1); }
+  .big:active { transform: scale(0.985); }
+  .wa { background: #25d366; }
+  .mail { background: var(--color-blue); }
+  .big svg { flex: none; width: 25px; height: 25px; fill: currentColor; transition: transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .big svg.line { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+  .big:hover svg { transform: rotate(-10deg) scale(1.12); }
+  .big i { margin-left: auto; font-style: normal; font-size: 22px; transition: transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .big:hover i { transform: translateX(6px); }
+
+  .also { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 24px; font-size: 16px; }
+  .also a { padding: 6px 0; color: var(--color-fg); background: linear-gradient(var(--color-blue), var(--color-blue)) 0 calc(100% - 3px) / 0 2px no-repeat; transition: background-size 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .also a:hover, .also a:focus-visible { background-size: 100% 2px; }
+  .also span { color: var(--color-blue); }
+  @media (prefers-reduced-motion: reduce) { .big:hover svg, .big:hover i { transform: none; } }
+</style>
+
+<script>
+  let timer = 0;
+  document.addEventListener("change", (e) => {
+    const input = e.target as HTMLInputElement;
+    const root = input.closest<HTMLElement>("[data-contact]");
+    if (!root || !input.dataset.text) return;
+    // The links change at once; only the bubble takes its time.
+    root.querySelector<HTMLAnchorElement>("[data-send=wa]")!.href = input.dataset.wa!;
+    root.querySelector<HTMLAnchorElement>("[data-send=mail]")!.href = input.dataset.mail!;
+    const text = input.dataset.text;
+    const out = root.querySelector<HTMLElement>("[data-msg]")!;
+    const box = out.parentElement!;
+    clearInterval(timer);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      out.textContent = text;
+      return;
+    }
+    let n = 0;
+    box.classList.add("typing");
+    timer = window.setInterval(() => {
+      out.textContent = text.slice(0, (n += 2));
+      if (n < text.length) return;
+      clearInterval(timer);
+      box.classList.remove("typing");
+    }, 16);
+  });
+</script>

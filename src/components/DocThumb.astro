@@ -1,0 +1,51 @@
+---
+// Thumbnail that opens a document in the shared <DocViewer />.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  doc: ImageMetadata;
+  title: string;
+  label: string;
+  /** Slight rotation, for a sheet of paper lying on the page. */
+  tilt?: boolean;
+}
+
+const { doc, title, label, tilt = false } = Astro.props;
+const thumb = await getImage({ src: doc, width: 560, format: "webp" });
+---
+
+<button
+  type="button"
+  class:list={["thumb", tilt && "tilt"]}
+  data-doc-open={doc.src}
+  data-doc-width={doc.width}
+  data-doc-height={doc.height}
+  data-doc-title={title}
+  aria-haspopup="dialog"
+  aria-label={`${label}: ${title}`}
+>
+  <span class="sheet" style={`aspect-ratio:${doc.width}/${doc.height};background-image:url(${thumb.src})`} aria-hidden="true"></span>
+  <span class="label">{label}</span>
+</button>
+
+<style>
+  .thumb { position: relative; display: block; width: 100%; cursor: pointer; }
+  .sheet { display: block; border-radius: 10px; background-size: cover; box-shadow: 0 30px 60px -25px #000; transition: transform 0.35s; }
+  .tilt .sheet { rotate: 2.5deg; }
+  .thumb:hover .sheet { transform: translateY(-4px); }
+  .label {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    translate: -50% 0;
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: var(--color-bg-dark);
+    color: var(--color-fg);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  @media print { .thumb { display: none; } }
+</style>

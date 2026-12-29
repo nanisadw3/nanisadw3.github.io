@@ -1,0 +1,302 @@
+---
+// "One of these was made up by the AI": three claims about me, one click to spot the invented one.
+// True claims show their source; the lie rewrites itself into the truth. The claims are drawn by
+// the script, so no false sentence is ever part of the page's text for search engines or no-JS.
+import type { Lang } from "../i18n/ui.ts";
+import { localizePath } from "../i18n/utils.ts";
+import { kernel } from "../data/profile.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const es = lang === "es";
+const project = (slug: string) => localizePath(lang, "project", slug);
+const lines = kernel.patches.reduce((n, k) => n + k.deletions, 0);
+
+interface Claim {
+  text: string;
+  /** Only on the lie: what really happened. */
+  truth?: string;
+  source: string;
+  href: string;
+}
+
+const rounds: Claim[][] = es
+  ? [
+      [
+        { text: "Hay código mío dentro del kernel de Linux.", source: "El registro del kernel", href: kernel.contribUrl },
+        { text: "Mi primer repositorio fue un clon de Netflix.", truth: "Fue un comparador de textos. Media hora después subí una máquina de café.", source: "Mi GitHub", href: "https://github.com/nanisadw3/Lector" },
+        { text: "Mi agente contesta sobre siete refinerías de PEMEX.", source: "El caso de Xerebro", href: project("xerebro") },
+      ],
+      [
+        { text: "Hice un agente que navega por internet y pone música.", source: "Gordito", href: project("gordito") },
+        { text: `Mis parches en Linux solo borran código: ${lines} líneas.`, source: "Los parches", href: kernel.contribUrl },
+        { text: "Programo en Windows con Visual Studio Code.", truth: "Uso Arch Linux y Neovim. Y sí, tenía que decirlo.", source: "Mi terminal", href: localizePath(lang, "terminal") },
+      ],
+      [
+        { text: "Para Xerebro entrené un modelo de IA desde cero.", truth: "Usa modelos que ya existen. Lo mío es que consulte los reportes y cite de dónde sacó cada dato.", source: "El caso de Xerebro", href: project("xerebro") },
+        { text: "Me enganché con la IA cuando mi programa reconoció una taza.", source: "YOLO Vision", href: "https://github.com/nanisadw3/YOLO-Vision" },
+        { text: "Claude puede consultar el dólar en un servidor que hice yo.", source: "mcp-banxico", href: project("mcp-banxico") },
+      ],
+    ]
+  : [
+      [
+        { text: "There's code of mine inside the Linux kernel.", source: "The kernel log", href: kernel.contribUrl },
+        { text: "My first repository was a Netflix clone.", truth: "It was a text comparer. Half an hour later I uploaded a coffee machine.", source: "My GitHub", href: "https://github.com/nanisadw3/Lector" },
+        { text: "My agent answers questions about seven PEMEX refineries.", source: "The Xerebro case study", href: project("xerebro") },
+      ],
+      [
+        { text: "I built an agent that browses the web and plays music.", source: "Gordito", href: project("gordito") },
+        { text: `My Linux patches only delete code: ${lines} lines.`, source: "The patches", href: kernel.contribUrl },
+        { text: "I code on Windows with Visual Studio Code.", truth: "I use Arch Linux and Neovim. And yes, I had to say it.", source: "My terminal", href: localizePath(lang, "terminal") },
+      ],
+      [
+        { text: "I trained an AI model from scratch for Xerebro.", truth: "It uses existing models. My part is making it look up the reports and cite where each figure came from.", source: "The Xerebro case study", href: project("xerebro") },
+        { text: "I got hooked on AI when my program recognized a mug.", source: "YOLO Vision", href: "https://github.com/nanisadw3/YOLO-Vision" },
+        { text: "Claude can look up the dollar rate on a server I built.", source: "mcp-banxico", href: project("mcp-banxico") },
+      ],
+    ];
+
+const ui = es
+  ? {
+      hook: "Una IA escribió tres cosas sobre mí. Una la inventó.",
+      ask: "¿Cuál es mentira?",
+      real: "Es verdad",
+      lie: "Inventado",
+      miss: "Esa es verdad. Prueba con otra.",
+      hit: ["¡La cachaste!", "¡Otra vez!", "¡No se te va una!"],
+      late: "Esa era.",
+      next: "Otra ronda",
+      last: "Ver resultado",
+      score: ["La IA te engañó las tres veces", "Cachaste 1 de 3 a la primera", "Cachaste 2 de 3 a la primera", "3 de 3: a ti no te engañan"],
+      end: "Una IA inventa con la misma seguridad con la que acierta. Por eso los agentes que construyo citan sus fuentes.",
+      see: "Ver un agente que sí cita",
+      talk: "Hablemos",
+      again: "Jugar de nuevo",
+    }
+  : {
+      hook: "An AI wrote three things about me. It made one up.",
+      ask: "Which one is the lie?",
+      real: "True",
+      lie: "Made up",
+      miss: "That one's true. Try another.",
+      hit: ["You caught it!", "Again!", "Nothing gets past you!"],
+      late: "That was the one.",
+      next: "Another round",
+      last: "See result",
+      score: ["The AI fooled you all three times", "You caught 1 of 3 on the first try", "You caught 2 of 3 on the first try", "3 of 3: nobody fools you"],
+      end: "An AI makes things up with the same confidence it gets them right. That's why the agents I build cite their sources.",
+      see: "See an agent that does cite",
+      talk: "Let's talk",
+      again: "Play again",
+    };
+---
+
+<section class="lie" aria-labelledby="lie-hook" data-lie={JSON.stringify({ rounds, ui, caseStudy: project("xerebro") })}>
+  <div class="intro"><header>
+    <h2 id="lie-hook" class="display">{ui.hook}</h2>
+    <span class="dots" aria-hidden="true" data-dots>{rounds.map(() => <i></i>)}</span>
+  </header>
+  <p class="status" aria-live="polite" tabindex="-1" data-status>{ui.ask}</p></div>
+  <div class="stage" data-stage></div>
+</section>
+
+<style>
+  :global(html:not(.js)) .lie { display: none; }
+  .lie { padding: 24px 20px 22px; border-radius: 32px; background: var(--color-panel); box-shadow: 0 40px 80px -40px #000; }
+  @media (min-width: 640px) { .lie { padding: 32px; } }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+  h2 { color: var(--color-fg); font-size: clamp(1.45rem, 2.7vw, 1.95rem); line-height: 1.12; text-wrap: balance; }
+  .dots { display: flex; flex: none; gap: 6px; padding-top: 9px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / 0.14); transition: background-color 0.3s, transform 0.5s cubic-bezier(0.3, 2, 0.5, 1); }
+  .dots :global(i.now) { background: var(--color-fg-2); }
+  .dots :global(i.hit) { background: var(--color-green); transform: scale(1.25); }
+  .dots :global(i.miss) { background: var(--color-red); }
+  .status { margin-top: 12px; color: var(--color-fg-2); font-size: 17px; font-weight: 500; outline: none; }
+  .status:global(.hit) { color: var(--color-green); }
+  .status:global(.miss) { color: var(--color-orange); }
+
+  /* Everything below is drawn by the script. */
+  .stage { display: grid; align-content: start; gap: 10px; min-height: 330px; margin-top: 18px; }
+  .stage :global(.claim) {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 19px 22px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.06);
+    color: var(--color-fg);
+    font-size: clamp(17px, 1.7vw, 19.5px);
+    font-weight: 600;
+    line-height: 1.32;
+    text-align: left;
+    transition: background-color 0.25s, transform 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  @media (hover: hover) {
+    .stage :global(button.claim:hover) { background: var(--color-blue); color: var(--color-bg-dark); transform: scale(1.025) rotate(-0.7deg); }
+    .stage :global(button.claim:nth-child(2):hover) { transform: scale(1.025) rotate(0.7deg); }
+  }
+  .stage :global(button.claim:active) { transform: scale(0.97); }
+  .stage :global(.claim.real) { background: color-mix(in srgb, var(--color-green) 14%, var(--color-bg-dark)); }
+  .stage :global(.claim.fake) { background: color-mix(in srgb, var(--color-red) 17%, var(--color-bg-dark)); }
+  .stage :global(.claim s) { display: block; margin-bottom: 5px; color: var(--color-red); font-size: 0.82em; font-weight: 500; text-decoration-thickness: 2px; }
+  .stage :global(.foot) { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 7px; font-size: 14.5px; font-weight: 600; }
+  .stage :global(.real .foot b) { color: var(--color-green); }
+  .stage :global(.fake .foot b) { color: var(--color-red); }
+  .stage :global(.foot a) { color: var(--color-fg-2); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+  .stage :global(.foot a:hover) { color: var(--color-fg); }
+  .stage :global(.acts) { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 6px; }
+  .stage :global(.act) { padding: 13px 21px; border-radius: 999px; background: rgb(255 255 255 / 0.08); color: var(--color-fg); font-size: 15.5px; font-weight: 600; transition: background-color 0.2s; }
+  .stage :global(.act:hover) { background: rgb(255 255 255 / 0.16); }
+  .stage :global(.act.main) { background: var(--color-fg); color: var(--color-bg-dark); }
+  .stage :global(.act.main:hover) { background: #fff; }
+  .stage :global(.score) { color: var(--color-green); font-size: clamp(2.1rem, 4.4vw, 3.3rem); line-height: 1; text-wrap: balance; }
+  .stage :global(.end) { max-width: 44ch; margin: 8px 0 6px; color: var(--color-fg); font-size: 18px; line-height: 1.5; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage :global(.in) { animation: lie-in 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) calc(var(--i, 0) * 90ms) backwards; }
+    .stage :global(.claim.real.now) { animation: lie-no 0.4s; }
+    .stage :global(.claim.fake) { animation: lie-hit 0.55s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .stage :global(button.claim:hover) { transform: none; } }
+  /* As a band of its own: the hook on the left, the claims on the right. */
+  @media (min-width: 1024px) {
+    .lie { display: grid; grid-template-columns: 1fr 1.25fr; gap: 56px; padding: 52px 56px; }
+    .stage { margin-top: 0; min-height: 370px; }
+    h2 { font-size: 2.6rem; line-height: 1.05; }
+    .status { margin-top: 20px; font-size: 20px; }
+  }
+  @keyframes lie-in { from { opacity: 0; transform: translateY(26px) rotate(1.5deg); } }
+  @keyframes lie-no { 25%, 75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+  @keyframes lie-hit { 35% { transform: scale(1.05) rotate(-1.2deg); } }
+</style>
+
+<script>
+  type Claim = { text: string; truth?: string; source: string; href: string };
+  type Data = {
+    rounds: Claim[][];
+    ui: Record<"ask" | "real" | "lie" | "miss" | "late" | "next" | "last" | "end" | "see" | "talk" | "again", string> & Record<"hit" | "score", string[]>;
+    caseStudy: string;
+  };
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    n.textContent = text;
+    return n;
+  };
+  /** The lie's letters scramble until they settle into the truth. */
+  const rewrite = (node: HTMLElement, from: string, to: string) => {
+    if (calm.matches) return void (node.textContent = to);
+    node.setAttribute("aria-label", to);
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const done = Math.floor(Math.min(1, (now - t0) / 850) * to.length);
+      const noise = [...to.slice(done, Math.max(done, from.length))].map((ch) => (ch === " " ? " " : "01<>/[]{}#*"[Math.floor(Math.random() * 11)]));
+      node.textContent = to.slice(0, done) + noise.join("");
+      if (done < to.length) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  const start = (root: HTMLElement) => {
+    const { rounds, ui, caseStudy } = JSON.parse(root.dataset.lie!) as Data;
+    root.dataset.ready = "";
+    const stage = root.querySelector<HTMLElement>("[data-stage]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const dots = [...root.querySelectorAll<HTMLElement>("[data-dots] i")];
+    let round = 0;
+    let score = 0;
+    let clean = true;
+
+    const say = (text: string, cls = "") => {
+      status.textContent = text;
+      status.classList.remove("hit", "miss");
+      if (cls) status.classList.add(cls);
+    };
+    const act = (text: string, main: boolean, go: string | (() => void)) => {
+      const n = typeof go === "string" ? el("a", "", text) : el("button", "", text);
+      n.className = `act${main ? " main" : ""}`;
+      if (typeof go === "string") (n as HTMLAnchorElement).href = go;
+      else n.addEventListener("click", go);
+      return n;
+    };
+
+    /** Turn a claim's button into its verdict, with the source as a real link. */
+    const reveal = (i: number, picked: boolean) => {
+      const c = rounds[round][i];
+      const card = el("div", `claim ${c.truth ? "fake" : "real"}${picked ? " now" : ""}`);
+      if (c.truth) {
+        const text = el("span");
+        card.append(el("s", "", c.text), text);
+        rewrite(text, c.text, c.truth);
+      } else card.append(c.text);
+      const foot = el("div", "foot");
+      const link = el("a", "", c.source);
+      link.href = c.href;
+      if (c.href.startsWith("http")) Object.assign(link, { target: "_blank", rel: "noopener" });
+      foot.append(el("b", "", c.truth ? ui.lie : ui.real), link);
+      card.append(foot);
+      stage.children[i].replaceWith(card);
+    };
+
+    const pick = (i: number) => {
+      const claims = rounds[round];
+      if (!claims[i].truth) {
+        clean = false;
+        reveal(i, true);
+        say(ui.miss, "miss");
+        status.focus({ preventScroll: true });
+        return;
+      }
+      claims.forEach((_, n) => stage.children[n].matches("button") && reveal(n, n === i));
+      dots[round].className = clean ? "hit" : "miss";
+      say(clean ? ui.hit[score] : ui.late, clean ? "hit" : "");
+      if (clean) score++;
+      const last = round === rounds.length - 1;
+      const acts = el("div", "acts in");
+      acts.style.setProperty("--i", "4");
+      acts.append(act(last ? ui.last : ui.next, true, () => (last ? finish() : play(round + 1))));
+      stage.append(acts);
+      status.focus({ preventScroll: true });
+    };
+
+    const finish = () => {
+      say("");
+      const acts = el("div", "acts in");
+      acts.style.setProperty("--i", "2");
+      acts.append(act(ui.see, true, caseStudy), act(ui.talk, false, "#contacto"), act(ui.again, false, () => ((score = 0), play(0))));
+      const text = el("p", "end in", ui.end);
+      text.style.setProperty("--i", "1");
+      const title = el("h3", "display score in", ui.score[score]);
+      title.tabIndex = -1;
+      title.style.outline = "none";
+      stage.replaceChildren(title, text, acts);
+      title.focus({ preventScroll: true });
+    };
+
+    const play = (n: number, focus = true) => {
+      round = n;
+      clean = true;
+      if (!n) dots.forEach((d) => (d.className = ""));
+      dots[n].className = "now";
+      say(ui.ask);
+      stage.replaceChildren(
+        ...rounds[n].map((c, i) => {
+          const b = el("button", "claim in", c.text);
+          b.type = "button";
+          b.style.setProperty("--i", String(i));
+          b.addEventListener("click", () => pick(i));
+          return b;
+        }),
+      );
+      if (focus) status.focus({ preventScroll: true });
+    };
+    play(0, false);
+  };
+  const init = () => document.querySelectorAll<HTMLElement>("[data-lie]:not([data-ready])").forEach(start);
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

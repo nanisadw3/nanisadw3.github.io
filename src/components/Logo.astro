@@ -1,0 +1,32 @@
+---
+// The brand mark of public/favicon.svg, inline so the path can light up: on load, and again
+// whenever an ancestor gets the class "open".
+const off = [[15, 15], [15, 32], [32, 32], [32, 49], [49, 15], [49, 49]];
+---
+
+<svg class="logo" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
+  <rect width="64" height="64" fill="#0c0d13"></rect>
+  {off.map(([x, y]) => <circle cx={x} cy={y} r="4.5" fill="#4a5078" />)}
+  <path d="M15 49L32 15L49 32" pathLength="1"></path>
+  <circle class="n" cx="15" cy="49" r="6"></circle>
+  <circle class="n" style="--d:.28s" cx="32" cy="15" r="6"></circle>
+  <circle class="n out" style="--d:.5s" cx="49" cy="32" r="7"></circle>
+</svg>
+
+<style>
+  .logo { display: block; }
+  path { fill: none; stroke: var(--color-blue); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+  .n { fill: var(--color-fg); transform-box: fill-box; transform-origin: center; }
+  .out { fill: var(--color-green); }
+  @media (prefers-reduced-motion: no-preference) {
+    path { stroke-dasharray: 1; animation: signal 0.6s ease-in-out both; }
+    .n { animation: fire 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) var(--d, 0s) both; }
+    /* Same keyframes under another name, so opening the menu plays them again. */
+    :global(.open) path { animation-name: signal-again; }
+    :global(.open) .n { animation-name: fire-again; }
+  }
+  @keyframes signal { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes signal-again { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes fire { from { transform: scale(0); } }
+  @keyframes fire-again { from { transform: scale(0); } }
+</style>

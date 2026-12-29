@@ -1,17 +1,16 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionHead from "../components/SectionHead.astro";
-import PostItem from "../components/PostItem.astro";
+import PageHero from "../components/PageHero.astro";
 import type { Lang } from "../i18n/ui.ts";
-import { localizePath, otherLang, t } from "../i18n/utils.ts";
-import { getPosts } from "../content/queries.ts";
+import { formatDate, localizePath, otherLang, t } from "../i18n/utils.ts";
+import { getPosts, slugOf } from "../content/queries.ts";
 
 interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const posts = await getPosts(lang);
+const [latest, ...rest] = await getPosts(lang);
 ---
 
 <BaseLayout
@@ -20,11 +19,52 @@ const posts = await getPosts(lang);
   description={t(lang, "meta.blogDescription")}
   altHref={localizePath(otherLang(lang), "blog")}
 >
-  <div class="mx-auto max-w-3xl px-5 pt-14 pb-16 sm:px-7">
-    <SectionHead as="h1" title={t(lang, "blog.title")} />
-    <p class="-mt-2 mb-8">{t(lang, "blog.intro")}</p>
-    {posts.length > 0 ? posts.map((post) => <PostItem lang={lang} post={post} />) : (
-      <p class="rounded-xl border border-dashed border-line p-6 font-mono text-sm text-dim">{t(lang, "blog.empty")}</p>
+  <PageHero title={t(lang, "blog.title")} lead={t(lang, "blog.intro")} />
+
+  <div class="mx-auto max-w-6xl px-5 pb-24 sm:px-7">
+    {latest ? (
+      <a href={localizePath(lang, "post", slugOf(latest))} class="latest group block rounded-[32px] p-8 sm:p-14">
+        <time datetime={latest.data.date.toISOString()} class="text-[15px] text-fg-2">{formatDate(lang, latest.data.date)}</time>
+        <h2 class="display mt-4 max-w-[20ch] text-[clamp(2rem,5.2vw,4rem)] text-fg">{latest.data.title}</h2>
+        <p class="mt-5 max-w-[54ch] text-[17px] leading-relaxed text-fg sm:text-[18px]">{latest.data.description}</p>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    ) : (
+      <p>{t(lang, "blog.empty")}</p>
     )}
+
+    <ul class="mt-14">
+      {rest.map((post) => (
+        <li class="reveal">
+          <a href={localizePath(lang, "post", slugOf(post))} class="row group grid gap-x-10 gap-y-2 rounded-3xl py-7 sm:px-6 md:grid-cols-[170px_1fr_auto]">
+            <time datetime={post.data.date.toISOString()} class="pt-1.5 text-[14.5px] text-dim">{formatDate(lang, post.data.date)}</time>
+            <span>
+              <span class="display block text-[22px] text-fg sm:text-[27px]">{post.data.title}{post.data.draft && " (DRAFT)"}</span>
+              <span class="mt-2 block max-w-[62ch] text-[15.5px] leading-relaxed">{post.data.description}</span>
+            </span>
+            <span class="hidden self-center text-2xl text-blue transition-transform duration-500 group-hover:translate-x-2 md:block" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </BaseLayout>
+
+<style>
+  .latest { background: linear-gradient(135deg, color-mix(in srgb, var(--color-blue) 30%, var(--color-panel)), color-mix(in srgb, var(--color-mag) 14%, var(--color-panel)) 70%); }
+  .arrow {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-top: 30px;
+    border-radius: 999px;
+    background: var(--color-blue);
+    color: var(--color-bg-dark);
+    font-size: 22px;
+    transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .latest:hover .arrow { transform: translateX(10px); }
+  .row { transition: background-color 0.3s; }
+  .row:hover { background: var(--color-panel); }
+</style>

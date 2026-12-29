@@ -12,11 +12,11 @@ const { lang } = Astro.props;
 const total = kernel.patches.reduce((n, k) => n + k.deletions, 0);
 ---
 
-<article class="rounded-xl border border-blue/30 bg-gradient-to-br from-blue/10 via-panel to-panel p-5">
+<article class="rounded-3xl bg-gradient-to-br from-blue/20 via-panel to-panel p-6 sm:p-8">
   <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
     <img src="/images/tux.svg" alt="" width="52" height="52" class="size-13 shrink-0 rounded-xl" loading="lazy" />
     <div class="min-w-0 flex-1">
-      <p class="font-mono text-[15px] font-bold text-fg">{t(lang, "kernel.title")}</p>
+      <p class="display text-xl text-fg sm:text-2xl">{t(lang, "kernel.title")}</p>
       <p class="mt-1 text-[13.5px]">
         {kernel.patches.length} {t(lang, "kernel.accepted")} <b class="font-semibold text-fg">{kernel.maintainer}</b> {t(lang, "kernel.where")}
         · <span class="font-mono text-red">−{total}</span> {t(lang, "kernel.lines")}
@@ -24,7 +24,7 @@ const total = kernel.patches.reduce((n, k) => n + k.deletions, 0);
     </div>
     <a
       href={kernel.contribUrl}
-      class="shrink-0 rounded-md border border-blue/60 bg-blue/10 px-3 py-1.5 font-mono text-xs text-fg transition-colors hover:border-blue hover:bg-blue/20"
+      class="shrink-0 rounded-full bg-white/[0.08] px-4 py-2 text-[14px] font-medium text-fg transition-colors hover:bg-white/[0.15]"
     >{t(lang, "kernel.all")} ↗</a>
   </div>
   <ul class="mt-4 space-y-1 border-t border-dashed border-line pt-3 font-mono text-[12px]">

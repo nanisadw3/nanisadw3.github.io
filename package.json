@@ -13,7 +13,7 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test src/i18n/utils.test.ts scripts/live-lib.test.mjs && node scripts/check-links.mjs",
-    "cv": "google-chrome-stable --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=5000 --print-to-pdf=public/cv/cv_inaki_sobera.pdf \"file://$PWD/cv/cv.es.html\"",
+    "cv": "google-chrome-stable --headless=new --disable-gpu --no-pdf-header-footer --virtual-time-budget=5000 --print-to-pdf=public/cv/cv_inaki_sobera.pdf \"file://$PWD/cv/cv.es.html\" && pdftoppm -png -singlefile -r 60 public/cv/cv_inaki_sobera.pdf src/assets/cv",
     "og": "for l in es en; do f=public/og-card.jpg; [ $l = en ] && f=public/og-card-en.jpg; google-chrome-stable --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --virtual-time-budget=3000 --screenshot=/tmp/og-$l.png \"file://$PWD/og/og.html?lang=$l\" && magick /tmp/og-$l.png -quality 88 $f; done"
   },
   "dependencies": {
@@ -21,6 +21,7 @@
     "@astrojs/sitemap": "^3.7.4",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/mona-sans": "^6.0.1",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.8",

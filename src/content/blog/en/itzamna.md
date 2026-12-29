@@ -27,7 +27,7 @@ data source in Mexico, all following the same rules:
 - **Made in Mexico, in Spanish**, for local use cases: invoices, CETES, inflation, the businesses
   in your neighborhood.
 
-The first one already exists: mcp-banxico, with over a thousand monthly downloads on PyPI. Next up
+The first one already exists: mcp-banxico, with over 2,000 downloads on PyPI. Next up
 are **mcp-inegi** (economic indicators and the directory of 5+ million businesses), **mcp-sat** (to
 check whether an invoice is valid and whether the issuer is on the 69-B list) and **mcp-gasolina**
 (prices by gas station).

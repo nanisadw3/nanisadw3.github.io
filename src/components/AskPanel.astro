@@ -1,0 +1,96 @@
+---
+// "Ask me something": prewritten answers about me, each claim linked to its source.
+// Without JavaScript every answer is visible, one after another.
+import type { Lang } from "../i18n/ui.ts";
+import { t } from "../i18n/utils.ts";
+import { profile } from "../data/profile.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+// Every word and citation is its own piece, numbered so CSS can stream them in order.
+const items = profile[lang].ask.map((item) => ({
+  ...item,
+  parts: item.a.split(/\s?(\[\d\])|(\s+)/).filter(Boolean),
+}));
+const ext = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {});
+---
+
+<div class="ask rounded-3xl p-5 ring-1 ring-white/10 sm:p-7" data-ask>
+  <p class="text-[14px] text-dim" id="ask-label">{t(lang, "ask.label")}</p>
+  <div class="mt-3 flex flex-wrap gap-2" role="group" aria-labelledby="ask-label">
+    {items.map((item, i) => (
+      <button type="button" class="chip" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`ask-${i}`} data-ask-btn={i}>{item.q}</button>
+    ))}
+  </div>
+  <div class="mt-6 grid" aria-live="polite">
+    {items.map((item, i) => (
+      <div id={`ask-${i}`} class:list={["answer", i === 0 && "on"]} data-ask-answer>
+        <p class="text-[17px] leading-[1.7] text-fg sm:text-[18px]">
+          {item.parts.map((part, i) => {
+            const n = part.match(/^\[(\d)\]$/)?.[1];
+            const src = n && item.sources[Number(n) - 1];
+            return src
+              ? <a href={src.href} {...ext(src.href)} class="cite" style={`--i:${i}`} aria-label={`${t(lang, "ask.sources")}: ${src.label}`}>{n}</a>
+              : part.trim() ? <span class="word" style={`--i:${i}`}>{part}</span> : " ";
+          })}
+        </p>
+        <ul class="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-4 text-[13.5px]">
+          {item.sources.map((src, n) => (
+            <li><a href={src.href} {...ext(src.href)} class="text-fg-2 hover:text-fg hover:underline"><span class="mr-1.5 font-mono text-green">{n + 1}</span>{src.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .ask { background: rgb(26 27 38 / 0.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  .chip {
+    border-radius: 999px;
+    padding: 9px 15px;
+    font-size: 14px;
+    color: var(--color-fg-2);
+    background: rgb(255 255 255 / 0.05);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .chip:hover { background: rgb(255 255 255 / 0.1); color: var(--color-fg); }
+  .chip[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg-dark); font-weight: 600; }
+  .cite {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 4px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--color-green) 18%, transparent);
+    color: var(--color-green);
+    font: 600 12px/1 var(--font-mono);
+    vertical-align: 2px;
+  }
+  .cite:hover { background: var(--color-green); color: var(--color-bg-dark); }
+  .answer + .answer { margin-top: 2rem; }
+  /* All answers share one grid cell so the panel keeps its height when switching. */
+  :global(.js) .answer { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transform: translateY(8px); }
+  :global(.js) .answer.on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s, transform 0.35s; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .on .word { animation: word 0.4s ease-out calc(var(--i) * 13ms) both; }
+    :global(.js) .on .cite { animation: pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) calc(var(--i) * 13ms + 180ms) both; }
+  }
+  @keyframes word { from { opacity: 0; filter: blur(4px); } }
+  @keyframes pop { from { opacity: 0; transform: scale(0); } }
+</style>
+
+<script>
+  document.addEventListener("click", (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-ask-btn]");
+    const panel = btn?.closest("[data-ask]");
+    if (!btn || !panel) return;
+    panel.querySelectorAll("[data-ask-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    panel.querySelectorAll("[data-ask-answer]").forEach((a, i) => a.classList.toggle("on", String(i) === btn.dataset.askBtn));
+  });
+</script>

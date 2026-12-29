@@ -1,0 +1,275 @@
+---
+// Wordless toy of the hero: dots that build a figure, dodge the pointer and, when clicked, blow up
+// and build the next one. The figures are the site's logo, my initials, an agent, Tux and the mug that my first
+// AI program recognized. It cycles through them once by itself and then waits for the visitor.
+import type { Lang } from "../i18n/ui.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<button type="button" class="particles" data-particles aria-label={lang === "es" ? "Animación de puntos: cambiar de figura" : "Dot animation: change figure"}>
+  <canvas aria-hidden="true"></canvas>
+</button>
+
+<style>
+  .particles { display: block; width: 100%; height: 370px; border-radius: 32px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (min-width: 1024px) { .particles { height: 420px; } }
+  /* The focus ring is for the keyboard; with caret browsing on, Chrome also draws it after a click. */
+  .particles:global(.by-pointer) { outline: none; }
+  /* Bigger than the button, so the dots can fly past its edges. */
+  canvas { position: relative; left: -60px; top: -60px; width: calc(100% + 120px); height: calc(100% + 120px); max-width: none; pointer-events: none; }
+  :global(html:not(.js)) .particles { display: none; }
+</style>
+
+<script>
+  const PAD = 60;
+  const SIZE = 200; // figures are drawn on a 200 × 200 board
+  const [FG, BLUE, GREEN, MAG, ORANGE, DIM] = ["#c0caf5", "#7aa2f7", "#9ece6a", "#bb9af7", "#ff9e64", "#4a5078"];
+  type Ctx = CanvasRenderingContext2D;
+  type Dot = { x: number; y: number; color: string };
+
+  const disc = (c: Ctx, x: number, y: number, r: number, fill: string) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.arc(x, y, r, 0, 7);
+    c.fill();
+  };
+  const box = (c: Ctx, x: number, y: number, w: number, h: number, r: number, fill: string) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    c.fill();
+  };
+  const stroke = (c: Ctx, d: string, color: string, width: number) => {
+    c.strokeStyle = color;
+    c.lineWidth = width;
+    c.lineCap = c.lineJoin = "round";
+    c.stroke(new Path2D(d));
+  };
+
+  const network = (c: Ctx) => {
+    for (const x of [30, 100, 170]) for (const y of [30, 100, 170]) disc(c, x, y, 16, DIM);
+    stroke(c, "M30 170L100 30L170 100", BLUE, 17);
+    disc(c, 30, 170, 23, FG);
+    disc(c, 100, 30, 23, FG);
+    disc(c, 170, 100, 27, GREEN);
+  };
+  const initials = (c: Ctx) => {
+    const s = (x: number) => `M${x + 49} 50H${x + 25}a25 25 0 0 0 0 50h-1a25 25 0 0 1 0 50H${x}`;
+    stroke(c, "M17 50V150", FG, 23);
+    stroke(c, s(54), BLUE, 23);
+    stroke(c, s(139), GREEN, 23);
+  };
+  const robot = (c: Ctx) => {
+    stroke(c, "M100 48V24", BLUE, 9);
+    disc(c, 100, 17, 13, GREEN);
+    box(c, 6, 88, 18, 46, 9, MAG);
+    box(c, 176, 88, 18, 46, 9, MAG);
+    box(c, 30, 46, 140, 124, 36, BLUE);
+    box(c, 47, 68, 106, 62, 26, "#252a44");
+    disc(c, 76, 99, 14, GREEN);
+    disc(c, 124, 99, 14, GREEN);
+    box(c, 74, 143, 52, 10, 5, FG);
+  };
+  const mug = (c: Ctx) => {
+    stroke(c, "M68 48c-13-13 13-22 0-38M104 48c-13-13 13-22 0-38", FG, 8);
+    stroke(c, "M142 92h12a25 25 0 0 1 0 50h-14", ORANGE, 15);
+    c.fillStyle = ORANGE;
+    c.beginPath();
+    c.roundRect(26, 66, 120, 124, [10, 10, 38, 38]);
+    c.fill();
+    // The box a detector draws around what it recognizes.
+    stroke(c, "M4 34V8H30M170 8h26V34M196 170v26H170M30 196H4V170", GREEN, 7);
+  };
+  const oval = (c: Ctx, x: number, y: number, rx: number, ry: number, fill: string, turn = 0) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.ellipse(x, y, rx, ry, turn, 0, 7);
+    c.fill();
+  };
+  // Black would vanish on this background, so this Tux wears blue.
+  const tux = (c: Ctx) => {
+    const coat = "#5567a8";
+    oval(c, 44, 118, 15, 46, coat, 0.42);
+    oval(c, 156, 118, 15, 46, coat, -0.42);
+    oval(c, 100, 124, 58, 66, coat);
+    oval(c, 100, 50, 41, 46, coat);
+    oval(c, 100, 134, 40, 52, FG);
+    oval(c, 84, 46, 13, 17, FG);
+    oval(c, 116, 46, 13, 17, FG);
+    disc(c, 88, 49, 6.5, "#252a44");
+    disc(c, 112, 49, 6.5, "#252a44");
+    oval(c, 100, 69, 21, 11, ORANGE);
+    oval(c, 62, 187, 31, 12, ORANGE, -0.12);
+    oval(c, 138, 187, 31, 12, ORANGE, 0.12);
+  };
+  const figures = [network, initials, robot, tux, mug];
+
+  /** Turn a figure into about `count` evenly spaced dots, in random order. */
+  const sample = (draw: (c: Ctx) => void, count: number) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = SIZE;
+    const c = canvas.getContext("2d", { willReadFrequently: true })!;
+    draw(c);
+    const px = c.getImageData(0, 0, SIZE, SIZE).data;
+    let area = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i] > 128) area++;
+    const gap = Math.sqrt(area / count);
+    const dots: Dot[] = [];
+    for (let y = gap / 2; y < SIZE; y += gap)
+      for (let x = gap / 2; x < SIZE; x += gap) {
+        const i = ((y | 0) * SIZE + (x | 0)) * 4;
+        if (px[i + 3] <= 128) continue;
+        // Rounded, so the blended edges between two colours don't add a shade per dot.
+        dots.push({ x, y, color: `rgb(${px[i] & 248} ${px[i + 1] & 248} ${px[i + 2] & 248})` });
+      }
+    for (let i = dots.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [dots[i], dots[j]] = [dots[j], dots[i]];
+    }
+    return { dots, gap };
+  };
+
+  const start = (root: HTMLElement) => {
+    root.dataset.ready = "";
+    const canvas = root.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d")!;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const shapes = figures.map((f) => sample(f, innerWidth < 640 ? 800 : 1500));
+    // Enough dots for the largest figure; in the others, the spare ones double up.
+    const count = Math.max(...shapes.map((f) => f.dots.length));
+
+    let [w, h, scale, ox, oy] = [0, 0, 1, 0, 0];
+    let now = 0;
+    let frame = 0;
+    let visible = false;
+    let timer = 0;
+    let turns = 0;
+    const mouse = { x: -999, y: -999 };
+    const p = Array.from({ length: count }, () => ({ x: 0, y: 0, vx: 0, vy: 0, k: 0.035 + Math.random() * 0.04 }));
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      const dpr = Math.min(devicePixelRatio, 2);
+      [w, h] = [r.width, r.height];
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      scale = (Math.min(w, h) - PAD * 2) / SIZE * 0.94;
+      [ox, oy] = [(w - SIZE * scale) / 2, (h - SIZE * scale) / 2];
+      wake();
+    };
+
+    const tick = () => {
+      frame = 0;
+      const { dots, gap } = shapes[now];
+      const near = 72;
+      let moving = false;
+      ctx.clearRect(0, 0, w, h);
+      const size = gap * scale * 0.74;
+      p.forEach((a, i) => {
+        const dot = dots[i % dots.length];
+        const [tx, ty] = [ox + dot.x * scale, oy + dot.y * scale];
+        if (calm) [a.x, a.y] = [tx, ty];
+        else {
+          a.vx = (a.vx + (tx - a.x) * a.k) * 0.84;
+          a.vy = (a.vy + (ty - a.y) * a.k) * 0.84;
+          const [dx, dy] = [a.x - mouse.x, a.y - mouse.y];
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < near) {
+            const push = ((near - d) / near) * 5;
+            a.vx += (dx / d) * push;
+            a.vy += (dy / d) * push;
+          }
+          a.x += a.vx;
+          a.y += a.vy;
+          if (Math.abs(a.vx) + Math.abs(a.vy) > 0.04) moving = true;
+        }
+        ctx.fillStyle = dot.color;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, size / 2, 0, 6.3);
+        ctx.fill();
+      });
+      // Once everything is in place there is nothing to redraw until the visitor comes back.
+      if (moving && visible) wake();
+    };
+    const wake = () => (frame ||= requestAnimationFrame(tick));
+
+    const burst = (x: number, y: number) => {
+      if (!calm)
+        for (const a of p) {
+          const [dx, dy] = [a.x - x, a.y - y];
+          const d = Math.hypot(dx, dy) || 1;
+          const force = (14 + Math.random() * 26) * Math.max(0.35, 1 - d / 480);
+          const turn = 0.5;
+          a.vx += (dx / d - (dy / d) * turn) * force;
+          a.vy += (dy / d + (dx / d) * turn) * force;
+        }
+      now = (now + 1) % shapes.length;
+      wake();
+    };
+    const auto = () => {
+      clearTimeout(timer);
+      if (calm || !visible || turns >= shapes.length) return;
+      timer = window.setTimeout(() => {
+        turns++;
+        burst(w / 2, h / 2);
+        auto();
+      }, 3200);
+    };
+
+    const place = (e: PointerEvent | MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top] as const;
+    };
+    root.addEventListener("pointermove", (e) => {
+      [mouse.x, mouse.y] = place(e);
+      wake();
+    });
+    for (const e of ["pointerleave", "pointercancel", "pointerup"] as const)
+      root.addEventListener(e, (ev) => {
+        if (e === "pointerup" && ev.pointerType === "mouse") return;
+        mouse.x = mouse.y = -999;
+        wake();
+      });
+    root.addEventListener("pointerdown", () => root.classList.add("by-pointer"));
+    for (const e of ["keydown", "blur"]) root.addEventListener(e, () => root.classList.remove("by-pointer"));
+    root.addEventListener("click", (e) => {
+      turns = shapes.length; // the visitor is in charge from here on
+      clearTimeout(timer);
+      const [x, y] = e.detail ? place(e) : [w / 2, h / 2];
+      burst(x, y);
+    });
+
+    resize();
+    // First entrance: the dots fly in from all around.
+    for (const a of p) {
+      const t = Math.random() * 7;
+      a.x = w / 2 + Math.cos(t) * w * (0.4 + Math.random() * 0.5);
+      a.y = h / 2 + Math.sin(t) * h * (0.4 + Math.random() * 0.5);
+    }
+    const size = new ResizeObserver(resize);
+    size.observe(canvas);
+    const view = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible) wake();
+      auto();
+    });
+    view.observe(root);
+    // Client-side navigation throws this page away.
+    document.addEventListener("astro:before-swap", () => {
+      size.disconnect();
+      view.disconnect();
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    }, { once: true });
+  };
+  const init = () => document.querySelectorAll<HTMLElement>("[data-particles]:not([data-ready])").forEach(start);
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

@@ -1,0 +1,76 @@
+---
+// What Xerebro's agent does with a question, step by step, with made-up data on purpose: the real
+// reports are internal.
+import type { Lang } from "../i18n/ui.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = lang === "es"
+  ? {
+      q: "¿Qué planta paró más este mes y por qué?",
+      steps: [
+        ["Cuenta los paros del mes", "Planta 1: tres salidas"],
+        ["Lee el reporte del último paro", "Cargaba 100 MBD; falló la bomba P-000"],
+        ["Comprueba las cifras", "100 MBD sí viene en el reporte"],
+      ],
+      a: "La Planta 1, con tres salidas. La última fue por la bomba P‑000, cuando cargaba 100 MBD.",
+      src: "Reporte de ejemplo · turno matutino",
+      note: "Demostración con datos ficticios",
+    }
+  : {
+      q: "Which unit went down most this month, and why?",
+      steps: [
+        ["Counts the month's shutdowns", "Unit 1: three shutdowns"],
+        ["Reads the report for the latest one", "Running at 100 MBD; pump P-000 failed"],
+        ["Checks the figures", "100 MBD is in the report"],
+      ],
+      a: "Unit 1, with three shutdowns. The latest was caused by pump P‑000, while running at 100 MBD.",
+      src: "Sample report · morning shift",
+      note: "Demo with made-up data",
+    };
+---
+
+<div class="trace reveal">
+  <p class="item ml-auto w-fit max-w-[88%] rounded-2xl rounded-br-md bg-green px-4 py-2.5 text-[15px] font-medium text-bg-dark" style="--i:0">{c.q}</p>
+  {c.steps.map(([what, found], i) => (
+    <div class="item step" style={`--i:${i + 1}`}>
+      <p class="text-[14.5px] font-medium text-fg">{what}</p>
+      <p class="text-[13.5px] text-fg-2">{found}</p>
+    </div>
+  ))}
+  <div class="item mt-4 max-w-[94%] rounded-2xl rounded-bl-md bg-bg-dark/80 p-5 text-[15.5px] leading-relaxed text-fg" style="--i:4.6">
+    <p>{c.a}</p>
+    <p class="mt-3 border-t border-white/10 pt-3 text-[13.5px] text-green">{c.src}</p>
+  </div>
+  <p class="item mt-3 text-[13px] text-fg-2" style="--i:5">{c.note}</p>
+</div>
+
+<style>
+  .step { position: relative; margin-left: 6px; padding: 14px 0 0 26px; }
+  .step::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-green);
+  }
+  .step + .step::after {
+    content: "";
+    position: absolute;
+    top: -22px;
+    left: 4.5px;
+    width: 1px;
+    height: 38px;
+    background: color-mix(in srgb, var(--color-green) 45%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .trace > .item { transform: translateY(14px); transition-delay: calc(var(--i) * 420ms); transition-duration: 0.6s; }
+    :global(.js) .trace.in > .item { transform: none; }
+  }
+</style>
