@@ -1,0 +1,46 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import VideoPlayer from "../components/VideoPlayer.astro";
+import type { Lang } from "../i18n/ui.ts";
+import { localizePath, otherLang, t } from "../i18n/utils.ts";
+import { videoList, videos } from "../data/videos.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const url = (path: string) => new URL(path, Astro.site).href;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": videoList.map((v) => ({
+    "@type": "VideoObject",
+    name: v.title,
+    description: videos[v.name][lang].teaser,
+    thumbnailUrl: url(`/video/${v.name}-${lang}.jpg`),
+    contentUrl: url(`/video/${v.name}-${lang}.mp4`),
+    uploadDate: "2026-12-28T21:30:00-06:00",
+    duration: `PT${v.seconds}S`,
+  })),
+};
+---
+
+<BaseLayout lang={lang} title="Videos — Iñaki Sobera" description={t(lang, "meta.videosDescription")} altHref={localizePath(otherLang(lang), "videos")} jsonLd={jsonLd}>
+  <PageHero title="Videos" lead={t(lang, "videos.lead")} />
+  <div class="mx-auto max-w-6xl space-y-24 px-5 pb-28 sm:px-7">
+    {videoList.map((v) => (
+      <article>
+        <VideoPlayer lang={lang} name={v.name} />
+        <div class="mt-7 grid gap-x-14 gap-y-4 md:grid-cols-[1fr_1.2fr]">
+          <h2 class="display text-[clamp(2rem,4.6vw,3.4rem)] leading-none text-fg">{v.title}</h2>
+          <div>
+            <p class="text-[18px] leading-relaxed text-fg">{videos[v.name][lang].teaser}</p>
+            <p class="mt-2 text-[15px] leading-relaxed">{videos[v.name][lang].note}</p>
+            <a href={localizePath(lang, "project", v.slug)} class="mt-5 inline-flex rounded-full bg-white/[0.07] px-4 py-2 text-[14px] font-medium text-fg transition-colors hover:bg-white/[0.14]">{t(lang, "videos.more")} →</a>
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>

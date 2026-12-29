@@ -20,3 +20,10 @@ const cuts = [
     <source src={`/video/${v.file}.mp4`} type="video/mp4" />
   </video>
 ))}
+
+<script>
+  // Only one demo speaks at a time.
+  document.addEventListener("play", (e) => {
+    document.querySelectorAll("video").forEach((v) => v !== e.target && v.pause());
+  }, true);
+</script>

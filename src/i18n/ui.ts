@@ -12,6 +12,7 @@ const es = {
   "nav.github": "github",
   "nav.blog": "blog",
   "nav.terminal": "terminal",
+  "nav.videos": "videos",
   "nav.itzamna": "itzamná",
   "nav.home": "inicio",
   "nav.sections": "Secciones",
@@ -31,8 +32,10 @@ const es = {
   "hero.stat.rag": "días de reportes en mi agente en producción",
 
   "home.about": "Sobre mí",
-  "home.videos": "Míralos trabajar",
   "video.title": "Míralo trabajar",
+  "videos.lead": "Mis proyectos funcionando, en menos de un minuto cada uno.",
+  "videos.more": "Ver el proyecto",
+  "meta.videosDescription": "Videos cortos de los proyectos de Iñaki Sobera: Gordito, un agente de IA en la terminal, y mcp-banxico con datos oficiales de Banxico.",
   "home.work": "Lo que he construido",
   "letter.open": "Ver la carta",
   "letter.title": "Carta de recomendación de PEMEX",
@@ -129,6 +132,7 @@ const en: Record<UiKey, string> = {
   "nav.github": "github",
   "nav.blog": "blog",
   "nav.terminal": "terminal",
+  "nav.videos": "videos",
   "nav.itzamna": "itzamná",
   "nav.home": "home",
   "nav.sections": "Sections",
@@ -148,8 +152,10 @@ const en: Record<UiKey, string> = {
   "hero.stat.rag": "days of reports behind my production agent",
 
   "home.about": "About me",
-  "home.videos": "Watch them work",
   "video.title": "Watch it work",
+  "videos.lead": "My projects at work, in under a minute each.",
+  "videos.more": "See the project",
+  "meta.videosDescription": "Short videos of Iñaki Sobera's projects: Gordito, an AI agent in the terminal, and mcp-banxico with official data from Mexico's central bank.",
   "home.work": "What I've built",
   "letter.open": "View the letter",
   "letter.title": "PEMEX recommendation letter",
@@ -243,6 +249,6 @@ export const ui: Record<Lang, Record<UiKey, string>> = { es, en };
 
 /** Path segments per language. Spanish lives at the root, English under /en. */
 export const routes = {
-  es: { prefix: "", projects: "proyectos", blog: "blog", github: "github", terminal: "terminal", itzamna: "itzamna" },
-  en: { prefix: "/en", projects: "projects", blog: "blog", github: "github", terminal: "terminal", itzamna: "itzamna" },
-} as const satisfies Record<Lang, Record<"prefix" | "projects" | "blog" | "github" | "terminal" | "itzamna", string>>;
+  es: { prefix: "", projects: "proyectos", blog: "blog", github: "github", terminal: "terminal", videos: "videos", itzamna: "itzamna" },
+  en: { prefix: "/en", projects: "projects", blog: "blog", github: "github", terminal: "terminal", videos: "videos", itzamna: "itzamna" },
+} as const satisfies Record<Lang, Record<"prefix" | "projects" | "blog" | "github" | "terminal" | "itzamna" | "videos", string>>;

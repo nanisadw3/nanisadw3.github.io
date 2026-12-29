@@ -9,6 +9,7 @@ test("localizePath builds Spanish routes without prefix", () => {
   assert.equal(localizePath("es", "blog"), "/blog/");
   assert.equal(localizePath("es", "post", "hola"), "/blog/hola/");
   assert.equal(localizePath("es", "github"), "/github/");
+  assert.equal(localizePath("es", "videos"), "/videos/");
   assert.equal(localizePath("es", "terminal"), "/terminal/");
 });
 
@@ -18,6 +19,7 @@ test("localizePath builds English routes under /en", () => {
   assert.equal(localizePath("en", "project", "mcp-banxico"), "/en/projects/mcp-banxico/");
   assert.equal(localizePath("en", "post", "hello"), "/en/blog/hello/");
   assert.equal(localizePath("en", "github"), "/en/github/");
+  assert.equal(localizePath("en", "videos"), "/en/videos/");
   assert.equal(localizePath("en", "terminal"), "/en/terminal/");
 });
 

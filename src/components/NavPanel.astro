@@ -1,6 +1,6 @@
 ---
 // Site navigation: a capsule that says where you are and unfolds into a panel with a preview of each
-// section. Shrinks to the logo while scrolling down. Keys 1–5 jump between sections.
+// section. Shrinks to the logo while scrolling down. Keys 1–6 jump between sections.
 import { Image } from "astro:assets";
 import Logo from "./Logo.astro";
 import photo from "../assets/inaki.jpg";
@@ -20,7 +20,7 @@ const es = lang === "es";
 const other = otherLang(lang);
 const switchHref = altHref ?? localizePath(other, "home");
 const path = Astro.url.pathname.replace(/\/?$/, "/");
-const items = (["home", "projects", "itzamna", "blog", "terminal"] as const).map((page, i) => {
+const items = (["home", "projects", "videos", "itzamna", "blog", "terminal"] as const).map((page, i) => {
   const href = localizePath(lang, page);
   const label = t(lang, `nav.${page}`);
   return { page, href, key: i + 1, active: page === "home" ? path === href : path.startsWith(href), label: label[0].toUpperCase() + label.slice(1) };
@@ -58,15 +58,19 @@ const featured = (await getProjects(lang)).filter((p) => p.data.featured).map((p
             <div class="display text-[31px] leading-[1.12] text-fg">{featured.map((f) => <span class="block">{f}</span>)}</div>
             <p>{es ? "y todo lo demás que he construido" : "and everything else I've built"}</p>
           </div>
-          <div class="view" data-v="3" style="--tint: var(--color-mag)">
+          <div class="view" data-v="3" style="--tint: var(--color-cyan)">
+            <img src={`/video/gordito-${lang}.jpg`} alt="" width="1280" height="720" class="h-auto w-full rounded-xl" loading="lazy" />
+            <p>{es ? "Mis proyectos funcionando, en menos de un minuto" : "My projects at work, in under a minute"}</p>
+          </div>
+          <div class="view" data-v="4" style="--tint: var(--color-mag)">
             <img src="/images/itzamna-greca.svg" alt="" width="120" height="120" class="size-28" loading="lazy" />
             <p>{es ? "Los datos públicos de México, listos para la IA" : "Mexico's public data, ready for AI"}</p>
           </div>
-          <div class="view" data-v="4" style="--tint: var(--color-orange)">
+          <div class="view" data-v="5" style="--tint: var(--color-orange)">
             <p class="display text-[25px] leading-[1.12] text-fg">{post?.data.title}</p>
             <p>{es ? "La nota más reciente" : "Latest post"}</p>
           </div>
-          <div class="view" data-v="5" style="--tint: var(--color-arch)">
+          <div class="view" data-v="6" style="--tint: var(--color-arch)">
             <pre class="text-[7px] leading-[1.15] font-bold text-arch">{logo.trimEnd()}</pre>
             <p>{es ? "Conóceme con comandos" : "Get to know me through commands"}</p>
           </div>
@@ -147,7 +151,7 @@ const featured = (await getProjects(lang)).filter((p) => p.data.featured).map((p
     clip-path: inset(100% 0 0 0);
     transition: clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s 0.5s;
   }
-  [data-show="1"] [data-v="1"], [data-show="2"] [data-v="2"], [data-show="3"] [data-v="3"], [data-show="4"] [data-v="4"], [data-show="5"] [data-v="5"] {
+  [data-show="1"] [data-v="1"], [data-show="2"] [data-v="2"], [data-show="3"] [data-v="3"], [data-show="4"] [data-v="4"], [data-show="5"] [data-v="5"], [data-show="6"] [data-v="6"] {
     z-index: 1;
     clip-path: inset(0);
     transition-delay: 0s;
@@ -192,7 +196,7 @@ const featured = (await getProjects(lang)).filter((p) => p.data.featured).map((p
   });
   // Number keys go to the sections (ignored while typing, with modifiers or behind a dialog).
   document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !/^[1-5]$/.test(e.key)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !/^[1-6]$/.test(e.key)) return;
     if ((e.target as HTMLElement).closest("input, textarea, select, dialog, [contenteditable='true']")) return;
     e.preventDefault();
     document.querySelector<HTMLAnchorElement>(`[data-cap-item="${e.key}"]`)?.click();
