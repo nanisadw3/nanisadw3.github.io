@@ -6,6 +6,7 @@ import Neofetch from "../components/Neofetch.astro";
 import AskPanel from "../components/AskPanel.astro";
 import "../styles/panels.css";
 import Particles from "../components/Particles.astro";
+import HomeVideos from "../components/HomeVideos.astro";
 import SpotTheLie from "../components/SpotTheLie.astro";
 import ContactActions from "../components/ContactActions.astro";
 import AgentTrace from "../components/AgentTrace.astro";
@@ -161,6 +162,10 @@ const jsonLd = {
         ))}
       </ul>
     </div>
+  </section>
+
+  <section id="videos" class="scroll-mt-24 pt-6 pb-16 sm:pb-24">
+    <div class="reveal mx-auto max-w-6xl px-5 sm:px-7"><HomeVideos lang={lang} /></div>
   </section>
 
   <section class="pt-6">

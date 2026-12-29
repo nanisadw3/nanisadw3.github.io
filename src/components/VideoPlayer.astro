@@ -1,0 +1,22 @@
+---
+// Phones get the vertical cut, and nothing is downloaded until someone presses play.
+import type { Lang } from "../i18n/ui.ts";
+import { videos, type VideoName } from "../data/videos.ts";
+
+interface Props {
+  lang: Lang;
+  name: VideoName;
+}
+
+const { lang, name } = Astro.props;
+const cuts = [
+  { file: `${name}-${lang}`, width: 1920, height: 1080, class: "hidden sm:block" },
+  { file: `${name}-${lang}-vertical`, width: 864, height: 1536, class: "mx-auto max-w-[380px] sm:hidden" },
+];
+---
+
+{cuts.map((v) => (
+  <video controls playsinline preload="none" poster={`/video/${v.file}.jpg`} width={v.width} height={v.height} aria-label={videos[name][lang].label} class:list={["h-auto w-full rounded-3xl bg-bg-dark", v.class]}>
+    <source src={`/video/${v.file}.mp4`} type="video/mp4" />
+  </video>
+))}

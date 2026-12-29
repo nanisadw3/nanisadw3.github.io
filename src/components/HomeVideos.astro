@@ -1,0 +1,36 @@
+---
+// The project demos on the home page: side by side on desktop, a swipeable row on phones.
+import type { Lang } from "../i18n/ui.ts";
+import { localizePath, t } from "../i18n/utils.ts";
+import { videos, type VideoName } from "../data/videos.ts";
+import SectionHead from "./SectionHead.astro";
+import VideoPlayer from "./VideoPlayer.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const items: { name: VideoName; title: string; slug: string }[] = [
+  { name: "gordito", title: "Gordito", slug: "gordito" },
+  { name: "banxico", title: "mcp-banxico", slug: "mcp-banxico" },
+];
+---
+
+<SectionHead title={t(lang, "home.videos")} />
+<ul class="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 [scroll-padding-inline:1.25rem] sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:gap-7 sm:overflow-visible sm:px-0 sm:pb-0">
+  {items.map((v) => (
+    <li class="w-[78vw] max-w-[340px] shrink-0 snap-start sm:w-auto sm:max-w-none">
+      <VideoPlayer lang={lang} name={v.name} />
+      <h3 class="mt-5 text-xl font-semibold text-fg"><a href={localizePath(lang, "project", v.slug)} class="hover:text-blue">{v.title} →</a></h3>
+      <p class="mt-1.5 max-w-[48ch] text-[15px] leading-relaxed">{videos[v.name][lang].teaser}</p>
+    </li>
+  ))}
+</ul>
+
+<script>
+  // Only one demo speaks at a time.
+  document.addEventListener("play", (e) => {
+    document.querySelectorAll("video").forEach((v) => v !== e.target && v.pause());
+  }, true);
+</script>

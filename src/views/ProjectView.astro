@@ -49,6 +49,7 @@ const altHref = (await hasTranslation("projects", otherLang(lang), slug))
     </PageHero>
 
     <div class="mx-auto max-w-6xl px-5 pb-24 sm:px-7">
+      <ProjectVideo lang={lang} slug={slug} />
       <figure class="relative overflow-hidden rounded-3xl bg-panel">
         <Image src={image} alt={imageAlt} widths={[640, 1024, 1280]} sizes="(min-width: 1152px) 1096px, 100vw" class="w-full" loading="eager" transition:name={`shot-${slug}`} />
         {liveSite && <LiveSiteBadge lang={lang} url={liveSite.url} label={liveSite.label} />}
@@ -56,8 +57,6 @@ const altHref = (await hasTranslation("projects", otherLang(lang), slug))
       </figure>
 
       {live && <div class="mt-6"><LiveBox lang={lang} kind={live} /></div>}
-
-      <ProjectVideo lang={lang} slug={slug} />
 
       <div class="mt-16 grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div class="min-w-0">

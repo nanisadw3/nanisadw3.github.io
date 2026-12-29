@@ -31,6 +31,8 @@ const es = {
   "hero.stat.rag": "días de reportes en mi agente en producción",
 
   "home.about": "Sobre mí",
+  "home.videos": "Míralos trabajar",
+  "video.title": "Míralo trabajar",
   "home.work": "Lo que he construido",
   "letter.open": "Ver la carta",
   "letter.title": "Carta de recomendación de PEMEX",
@@ -146,6 +148,8 @@ const en: Record<UiKey, string> = {
   "hero.stat.rag": "days of reports behind my production agent",
 
   "home.about": "About me",
+  "home.videos": "Watch them work",
+  "video.title": "Watch it work",
   "home.work": "What I've built",
   "letter.open": "View the letter",
   "letter.title": "PEMEX recommendation letter",

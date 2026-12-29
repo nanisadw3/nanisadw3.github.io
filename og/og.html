@@ -2,53 +2,59 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- Source of public/og-card.jpg (?lang=es) and public/og-card-en.jpg (?lang=en). Rebuild: npm run og -->
+<!-- Source of public/share-card.jpg (?lang=es) and public/share-card-en.jpg (?lang=en). Rebuild: npm run og.
+     The headline claims to cite its sources, so the card does: each number is wired to its source. -->
 <style>
+  @font-face { font-family: Mona; src: url(../node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2) format("woff2"); font-weight: 200 900; font-stretch: 75% 125%; }
   @font-face { font-family: Inter; src: url(../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
   @font-face { font-family: JBM; src: url(../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); font-weight: 100 800; }
-  :root { --bg:#1a1b26; --fg:#c0caf5; --fg2:#a9b1d6; --dim:#565f89; --blue:#7aa2f7; --cyan:#7dcfff; --mag:#bb9af7; --green:#9ece6a; --orange:#ff9e64; }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
-  body { background: var(--bg); color: var(--fg); font-family: Inter, sans-serif; position: relative; }
-  .grid { position: absolute; inset: 0; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 48px 48px; }
-  .grad { background: linear-gradient(90deg, var(--mag), var(--blue) 55%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .name { font-family: JBM; font-weight: 800; color: #e3e8ff; letter-spacing: -1.5px; line-height: 1.02; }
-  .role { font-weight: 600; color: var(--fg); }
-  .status { font-family: JBM; color: var(--green); display: flex; align-items: center; gap: 12px; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--green); box-shadow: 0 0 14px var(--green); }
-  .url { font-family: JBM; color: #e3e8ff; font-weight: 700; }
-  .ring { border-radius: 50%; padding: 7px; background: linear-gradient(135deg, var(--mag), var(--blue), var(--cyan)); box-shadow: 0 0 60px #7aa2f755; }
-  .ring img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 6px solid var(--bg); }
-
-  /* big logo left, name under it; photo in a large circle on the right */
-  .grid { -webkit-mask-image: linear-gradient(90deg, #000, transparent 70%); }
-  .logo { position: absolute; left: 72px; top: 60px; width: 190px; height: 190px; border-radius: 44px; box-shadow: 0 20px 60px -10px #000, 0 0 0 1px #414868; }
-  .text { position: absolute; left: 72px; top: 290px; }
-  .name { font-size: 62px; }
-  .role { font-size: 28px; margin-top: 16px; }
-  .ring { position: absolute; right: 90px; top: 95px; width: 400px; height: 400px; }
-  .foot { position: absolute; left: 72px; right: 72px; bottom: 36px; display: flex; justify-content: space-between; font-size: 22px; }
-
-
+  body { background: radial-gradient(900px 560px at 96% -12%, #7aa2f73d, transparent 70%), #0f1017; color: #c0caf5; font-family: Inter; position: relative; }
+  .dots { position: absolute; inset: 0; background: radial-gradient(circle, #7aa2f7 1.6px, transparent 2px) 0 0 / 30px 30px; opacity: .3; -webkit-mask-image: linear-gradient(205deg, #000, transparent 48%); }
+  svg.wires { position: absolute; inset: 0; width: 1200px; height: 630px; }
+  header { position: absolute; left: 64px; right: 64px; top: 50px; display: flex; align-items: center; gap: 20px; }
+  header img { width: 74px; height: 74px; border-radius: 18px; box-shadow: 0 0 0 1px #414868; }
+  .name { font: 700 31px/1.15 Mona; color: #eef1ff; }
+  .role { font-size: 23px; color: #a9b1d6; margin-top: 3px; }
+  .url { margin-left: auto; font: 700 24px JBM; color: #eef1ff; }
+  h1 { position: absolute; left: 60px; top: 172px; font: 800 101px/1 Mona; font-stretch: 112%; letter-spacing: -3.5px; color: #eef1ff; white-space: nowrap; }
+  h1 em { font-style: normal; color: #7aa2f7; }
+  .chips { display: inline-flex; gap: 8px; margin-left: 16px; vertical-align: 46px; letter-spacing: 0; }
+  .chip { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #9ece6a; color: #0c0d13; font: 800 24px JBM; }
+  .sources { position: absolute; left: 64px; right: 64px; top: 470px; display: grid; grid-template-columns: 1.02fr 1.1fr 1fr; gap: 24px; }
+  .src { border-top: 3px solid #9ece6a; padding-top: 18px; }
+  .src b { display: block; font: 700 29px/1.15 Mona; color: #eef1ff; white-space: nowrap; }
+  .src span { display: block; margin-top: 7px; font-size: 22px; color: #a9b1d6; white-space: nowrap; }
+  .src i { font: 800 22px JBM; color: #9ece6a; margin-right: 10px; }
 </style>
 </head>
 <body>
-  <div class="grid"></div>
-  <img class="logo" src="../public/favicon.svg" alt="">
-  <div class="text">
-    <div class="name">Iñaki<br><span class="grad">Sobera Sotomayor</span></div>
-    <p class="role" data-t="role"></p>
-  </div>
-  <div class="ring"><img src="../cv/foto.jpg" alt=""></div>
-  <div class="foot"><span class="status"><span class="dot"></span><span data-t="status"></span></span><span class="url">inakisobera.me</span></div>
-
+  <div class="dots"></div>
+  <svg class="wires" fill="none" stroke="#9ece6a" stroke-width="3" stroke-linejoin="round"></svg>
+  <header>
+    <img src="../public/favicon.svg" alt="">
+    <div><p class="name">Iñaki Sobera Sotomayor</p><p class="role" data-t="role"></p></div>
+    <p class="url">inakisobera.me</p>
+  </header>
+  <h1><span data-t="lead"></span><br><em data-t="accent"></em><span class="chips"><span class="chip">1</span><span class="chip">2</span><span class="chip">3</span></span></h1>
+  <div class="sources"></div>
   <script>
     const t = {
-      es: { role: "Ingeniero de IA · RAG, agentes y MCP", status: "abierto a roles de IA" },
-      en: { role: "AI Engineer · RAG, agents and MCP", status: "open to AI roles" },
+      es: { role: "Ingeniero de IA", lead: "Construyo IA que", accent: "cita sus fuentes.", src: [["PEMEX", "Xerebro, agente en producción"], ["mcp-banxico · mcp-inegi", "datos oficiales, en PyPI"], ["Kernel de Linux", "3 parches aceptados"]] },
+      en: { role: "AI Engineer", lead: "I build AI that", accent: "cites its sources.", src: [["PEMEX", "Xerebro, agent in production"], ["mcp-banxico · mcp-inegi", "official data, on PyPI"], ["Linux kernel", "3 patches accepted"]] },
     };
-    const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "es";
-    document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t[lang][el.dataset.t]));
+    const c = t[new URLSearchParams(location.search).get("lang") === "en" ? "en" : "es"];
+    document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = c[el.dataset.t]));
+    document.querySelector(".sources").innerHTML = c.src.map(([a, b], i) => `<div class="src"><b><i>${i + 1}</i>${a}</b><span>${b}</span></div>`).join("");
+    document.fonts.ready.then(() => {
+      const chips = [...document.querySelectorAll(".chip")].map((e) => e.getBoundingClientRect()), src = [...document.querySelectorAll(".src")].map((e) => e.getBoundingClientRect()), r = 14;
+      document.querySelector(".wires").innerHTML = chips.map((b, i) => {
+        const x = b.x + b.width / 2, y0 = b.bottom, end = src[i].top, tx = i === 2 ? x : src[i].x + src[i].width / 2 + 40, ty = 412 + i * 18, s = Math.sign(tx - x);
+        const d = s ? `M${x} ${y0}V${ty - r}Q${x} ${ty} ${x + s * r} ${ty}H${tx - s * r}Q${tx} ${ty} ${tx} ${ty + r}V${end}` : `M${x} ${y0}V${end}`;
+        return `<path d="${d}" opacity=".75"/><circle cx="${tx}" cy="${end + 1}" r="7" fill="#9ece6a" stroke="none"/>`;
+      }).join("");
+    });
   </script>
 </body>
 </html>
