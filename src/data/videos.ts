@@ -11,6 +11,10 @@ interface VideoText {
 
 /** Short demos. Files: public/video/<name>-<lang>[-vertical].{mp4,jpg} */
 export const videos = {
+  xerebro: {
+    es: { note: "39 segundos, con sonido. Es una animación con plantas y cifras ficticias.", label: "Video: Xerebro revisa los reportes de un mes, cuenta los paros, comprueba la cifra y contesta citando el reporte", teaser: "El agente que tengo en producción en PEMEX: revisa los reportes, comprueba las cifras y contesta con la fuente." },
+    en: { note: "39 seconds, narrated in Spanish with English subtitles. It's an animation with made-up plants and figures.", label: "Video: Xerebro goes through a month of reports, counts the stops, checks the figure and answers citing the report", teaser: "The agent I run in production at PEMEX: it goes through the reports, checks the figures and answers with the source." },
+  },
   gordito: {
     es: { note: "34 segundos, con sonido. Son sesiones reales en mi computadora; solo se recortan las esperas.", label: "Video: Gordito consulta el dólar en Banxico, lee un archivo y busca en internet desde la terminal", teaser: "Un agente que vive en tu terminal y corre con un modelo local." },
     en: { note: "34 seconds, narrated in Spanish with English subtitles. These are real sessions on my computer; only the waits are cut.", label: "Video: Gordito looks up the dollar rate at Banxico, reads a file and searches the web from the terminal", teaser: "An agent that lives in your terminal and runs on a local model." },
@@ -24,10 +28,11 @@ export const videos = {
 export type VideoName = keyof typeof videos;
 
 /** Which video each project page shows. */
-export const videoBySlug: Record<string, VideoName | undefined> = { gordito: "gordito", "mcp-banxico": "banxico", "banxico-al-dia": "banxico" };
+export const videoBySlug: Record<string, VideoName | undefined> = { xerebro: "xerebro", gordito: "gordito", "mcp-banxico": "banxico", "banxico-al-dia": "banxico" };
 
 /** Order and data for the videos page. */
 export const videoList: { name: VideoName; title: string; slug: string; seconds: number }[] = [
+  { name: "xerebro", title: "Xerebro", slug: "xerebro", seconds: 39 },
   { name: "gordito", title: "Gordito", slug: "gordito", seconds: 34 },
   { name: "banxico", title: "mcp-banxico", slug: "mcp-banxico", seconds: 41 },
 ];
