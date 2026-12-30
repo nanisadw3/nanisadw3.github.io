@@ -23,6 +23,7 @@
 .work-itzamna,
 .work-mcp-banxico { --tint: var(--color-mag); }
 .work-gordito { --tint: var(--color-orange); }
+.work-sismos { --tint: var(--color-cyan); }
 .go {
   display: inline-grid;
   place-items: center;

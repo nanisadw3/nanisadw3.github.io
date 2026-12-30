@@ -39,7 +39,7 @@ const rest = projects.filter((p) => !p.data.featured);
           <article class={`work group work-${slug}`} style={`--i:${i}`} data-spot>
             <div class="p-7 sm:p-10 lg:p-14">
               <!-- The title link stretches over the whole panel; the buttons below sit above it (z-10). -->
-              <h2 class="display text-[clamp(2.3rem,4.3vw,3.9rem)] whitespace-nowrap text-fg"><a href={localizePath(lang, "project", slug)} class="after:absolute after:inset-0">{name}</a></h2>
+              <h2 class:list={["display text-[clamp(2.3rem,4.3vw,3.9rem)] text-fg", name.length > 14 ? "text-balance" : "whitespace-nowrap"]}><a href={localizePath(lang, "project", slug)} class="after:absolute after:inset-0">{name}</a></h2>
               {kind && <p class="mt-2 text-[17px] font-medium text-fg-2 first-letter:uppercase">{kind}</p>}
               <p class="mt-5 max-w-[46ch] text-[16.5px] leading-relaxed text-fg">{p.data.summary}</p>
               {(p.data.live || p.data.metric) && <p class="mt-4 text-[14.5px] text-fg-2">{p.data.live ? evidenceText(lang, p.data.live) : p.data.metric}</p>}

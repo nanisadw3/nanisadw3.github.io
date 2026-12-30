@@ -6,7 +6,7 @@ con tema Tokyo Night. Español en `/`, inglés en `/en/`.
 | Ruta | Qué es |
 |---|---|
 | `/` | Portada: hero + neofetch, y al hacer scroll un resumen de todo |
-| `/proyectos/` | mcp-banxico, Xerebro y Gordito a fondo; "ver más" con el resto |
+| `/proyectos/` | mcp-banxico, Xerebro, Gordito y Así tiembla México a fondo; "ver más" con el resto |
 | `/github/` | Actividad completa en GitHub |
 | `/blog/` | Notas técnicas |
 | `/terminal/` | Terminal interactiva (`help`, `neofetch`, `banxico`, `cat <proyecto>`…) |

@@ -2,7 +2,7 @@
 title: Así tiembla México
 summary: Una red neuronal que entrené desde cero escucha en vivo un sismómetro de Ciudad Universitaria desde una Raspberry Pi. Un mapa 3D muestra cada sismo a su profundidad real y te deja escucharlo.
 order: 3.5
-featured: false
+featured: true
 caseStudy: true
 image: ../../../assets/projects/sismos.jpg
 imageAlt: Mapa 3D de México con los sismos del último año a su profundidad real, filtros y lista de sismos recientes
@@ -12,6 +12,9 @@ liveSite:
   url: https://sismos.inakisobera.me/
   label: sismos.inakisobera.me
   text: "La página en vivo, con datos reales. No es una alerta sísmica: ante un sismo, sigue los avisos oficiales."
+links:
+  github: https://github.com/nanisadw3/asi-tiembla-mexico
+repo: asi-tiembla-mexico
 ---
 
 ## Problema

@@ -82,7 +82,7 @@ const es = {
 
   "projects.title": "Proyectos",
   "projects.intro":
-    "Los tres proyectos que mejor muestran cómo trabajo, explicados a fondo. Abajo, el resto de lo que he construido.",
+    "Los cuatro proyectos que mejor muestran cómo trabajo, explicados a fondo. Abajo, el resto de lo que he construido.",
   "projects.code": "código",
   "projects.demo": "demo",
   "projects.pypi": "pypi",
@@ -202,7 +202,7 @@ const en: Record<UiKey, string> = {
 
   "projects.title": "Projects",
   "projects.intro":
-    "The three projects that best show how I work, explained in depth. Below, the rest of what I've built.",
+    "The four projects that best show how I work, explained in depth. Below, the rest of what I've built.",
   "projects.code": "code",
   "projects.demo": "demo",
   "projects.pypi": "pypi",

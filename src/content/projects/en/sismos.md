@@ -2,7 +2,7 @@
 title: How Mexico Shakes
 summary: A neural network I trained from scratch listens live to a seismometer in Mexico City from a Raspberry Pi. A 3D map shows each earthquake at its real depth and lets you hear it.
 order: 3.5
-featured: false
+featured: true
 caseStudy: true
 image: ../../../assets/projects/sismos.jpg
 imageAlt: 3D map of Mexico with the past year's earthquakes at their real depth, filters and a list of recent earthquakes
@@ -12,6 +12,9 @@ liveSite:
   url: https://sismos.inakisobera.me/
   label: sismos.inakisobera.me
   text: "The live page (in Spanish), with real data. It is not an earthquake alert: in an earthquake, follow official warnings."
+links:
+  github: https://github.com/nanisadw3/asi-tiembla-mexico
+repo: asi-tiembla-mexico
 ---
 
 ## Problem
