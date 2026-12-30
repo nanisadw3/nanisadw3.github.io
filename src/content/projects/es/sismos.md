@@ -14,6 +14,7 @@ liveSite:
   text: "La página en vivo, con datos reales. No es una alerta sísmica: ante un sismo, sigue los avisos oficiales."
 links:
   github: https://github.com/nanisadw3/asi-tiembla-mexico
+  video: https://youtu.be/20wAMk9Y5WI
 repo: asi-tiembla-mexico
 ---
 

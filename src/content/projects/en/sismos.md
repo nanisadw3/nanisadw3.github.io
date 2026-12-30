@@ -14,6 +14,7 @@ liveSite:
   text: "The live page (in Spanish), with real data. It is not an earthquake alert: in an earthquake, follow official warnings."
 links:
   github: https://github.com/nanisadw3/asi-tiembla-mexico
+  video: https://youtu.be/20wAMk9Y5WI
 repo: asi-tiembla-mexico
 ---
 
